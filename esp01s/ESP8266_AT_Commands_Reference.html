@@ -1,0 +1,3817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESP8266 AT 命令完整参考手册</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif;
+      background: #f5f5f5;
+      color: #1a1a2e;
+      line-height: 1.7;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #0f0c29, #302b63);
+      color: #fff;
+      padding: 40px 30px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 26px;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      opacity: 0.8;
+      font-size: 14px;
+    }
+
+    /* TOC */
+    .toc {
+      background: #fff;
+      border-radius: 10px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .toc h2 {
+      font-size: 18px;
+      margin-bottom: 12px;
+      color: #302b63;
+    }
+
+    .toc a {
+      display: block;
+      padding: 4px 0;
+      color: #4066b3;
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+
+    .toc a:hover {
+      color: #1a1a2e;
+    }
+
+    .toc .l2 {
+      padding-left: 20px;
+      font-size: 13px;
+    }
+
+    /* Cards */
+    .section-title {
+      font-size: 22px;
+      margin: 32px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 3px solid #302b63;
+      color: #302b63;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 14px 20px;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.2s;
+    }
+
+    .card-header:hover {
+      background: #f8f8ff;
+    }
+
+    .card-header h3 {
+      font-size: 15px;
+      color: #1a1a2e;
+      flex: 1;
+    }
+
+    .card-header .toggle {
+      font-size: 12px;
+      color: #999;
+      transition: transform 0.2s;
+    }
+
+    .card-header .toggle.open {
+      transform: rotate(180deg);
+    }
+
+    .card-body {
+      padding: 0 20px 16px;
+    }
+
+    /* Description */
+    .desc {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 12px;
+    }
+
+    /* Code block */
+    .code-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .code-wrap:last-child {
+      margin-bottom: 0;
+    }
+
+    .code-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #888;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .code-block {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: "Cascadia Code", "Fira Code", "Consolas", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      position: relative;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #cdd6f4;
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: 11px;
+      transition: all 0.2s;
+      opacity: 0;
+      font-family: inherit;
+    }
+
+    .code-wrap:hover .copy-btn {
+      opacity: 1;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .copy-btn.copied {
+      background: #2d9f4e;
+      border-color: #2d9f4e;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      border: 1px solid #e0e0e0;
+      padding: 8px 12px;
+      text-align: left;
+    }
+
+    th {
+      background: #f0f0ff;
+      font-weight: 600;
+    }
+
+    /* Expand all button */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar button {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .toolbar button:hover {
+      background: #f0f0ff;
+      border-color: #302b63;
+    }
+
+    /* Search */
+    .search-box {
+      width: 100%;
+      padding: 10px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+
+    .search-box:focus {
+      border-color: #302b63;
+    }
+
+    .search-highlight {
+      background: #fff3a8;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      body {
+        padding: 12px;
+      }
+
+      .header {
+        padding: 24px 16px;
+      }
+
+      .header h1 {
+        font-size: 20px;
+      }
+
+      .card-body {
+        padding: 0 14px 12px;
+      }
+    }
+
+    /* Scrollbar */
+    .code-block::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .code-block::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .code-block::-webkit-scrollbar-thumb {
+      background: #555;
+      border-radius: 2px;
+    }
+
+    /* Note / warning */
+    .note {
+      background: #fff8e1;
+      border-left: 4px solid #f9a825;
+      padding: 10px 14px;
+      border-radius: 4px;
+      margin: 10px 0;
+      font-size: 13px;
+      color: #5d4037;
+    }
+
+    /* Print */
+    @media print {
+
+      .copy-btn,
+      .toolbar,
+      .search-box,
+      .toc {
+        display: none;
+      }
+
+      .card {
+        break-inside: avoid;
+        box-shadow: none;
+        border: 1px solid #ddd;
+      }
+
+      .card-body {
+        display: block !important;
+      }
+
+      .header {
+        background: #302b63 !important;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="header">
+      <h1>ESP8266 AT 命令完整参考手册</h1>
+      <p>适用于 ESP-01S 模组 &nbsp;|&nbsp; 基于 ESP-AT 官方文档 &nbsp;|&nbsp; 点击命令框右上角 <b>📋</b> 一键复制</p>
+    </div>
+
+    <input type="text" class="search-box" id="search" placeholder="🔍 搜索命令 (如 AT+CIPSTART, MQTT, SSID...)">
+
+    <div class="toolbar">
+      <button onclick="expandAll(true)">展开全部</button>
+      <button onclick="expandAll(false)">折叠全部</button>
+    </div>
+
+    <div id="content">
+      <p style="font-size:14px;color:#555;margin:6px 0"># ESP8266 AT 命令完整参考手册</p>
+      <p style="font-size:14px;color:#555;margin:6px 0">> 基于 ESP-AT 官方文档提取整理，适用于 ESP8266 (ESP-01S) 模组</p>
+      <p style="font-size:14px;color:#555;margin:6px 0">> 提取日期: 2026-05-23</p>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <h2 class="section-title" id="目录">目录</h2>
+  <li style="margin-left:16px;font-size:14px">[基础 AT 命令](#1-基础-at-命令)</li>
+  <li style="margin-left:16px;font-size:14px">[Wi-Fi AT 命令](#2-wi-fi-at-命令)</li>
+  <li style="margin-left:16px;font-size:14px">[TCP/IP AT 命令](#3-tcpip-at-命令)</li>
+  <li style="margin-left:16px;font-size:14px">[MQTT AT 命令](#4-mqtt-at-命令)</li>
+  <p style="font-size:14px;color:#555;margin:6px 0">5. [HTTP AT 命令](#5-http-at-命令)</p>
+  <p style="font-size:14px;color:#555;margin:6px 0">6. [Web Server AT 命令](#6-web-server-at-命令)</p>
+  <p style="font-size:14px;color:#555;margin:6px 0">7. [ESP8266 专用信令测试命令](#7-esp8266-专用信令测试命令)</p>
+  <p style="font-size:14px;color:#555;margin:6px 0">8. [AT 消息报告](#8-at-消息报告)</p>
+  <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+  </div>
+  </div>
+  <h2 class="section-title" id="1. 基础 AT 命令">1. 基础 AT 命令</h2>
+  </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.1 AT — 测试 AT 启动</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 测试 ESP8266 模组是否正常启动，AT 固件是否正常工作。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-6721576089075760054">AT
+          <button class="copy-btn" onclick="copyText(this,`AT`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-6935527144337634954">OK
+          <button class="copy-btn" onclick="copyText(this,`OK`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--6001492445867205758">AT
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.2 AT+RST — 重启模块</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 重新启动 ESP8266 模组，所有临时配置将丢失。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-8285107814252759586">AT+RST
+          <button class="copy-btn" onclick="copyText(this,`AT+RST`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--124399350503209480">OK
+          <button class="copy-btn" onclick="copyText(this,`OK`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--6026767321599463881">AT+RST
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+RST
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.3 AT+GMR — 查看版本信息</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 查询 AT 核心库版本、SDK 版本、编译时间和固件版本。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-7819455492049600608">AT+GMR
+          <button class="copy-btn" onclick="copyText(this,`AT+GMR`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-3741669656006728005">&lt;AT version info&gt;
+          &lt;SDK version info&gt;
+          &lt;compile time&gt;
+          &lt;Bin version&gt;
+          OK
+          <button class="copy-btn" onclick="copyText(this,`<AT version info>
+<SDK version info>
+<compile time>
+<Bin version>
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-3686517958502308718">AT+GMR
+
+          AT version:2.2.0.0-dev(ca41ec4 - ESP32 - Sep 16 2020 11:28:17)
+          SDK version:v4.0.1-193-ge7ac221b4
+          compile time(98b95fc):Oct 29 2020 11:23:25
+          Bin version:2.1.0(MINI-1)
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+GMR
+
+AT version:2.2.0.0-dev(ca41ec4 - ESP32 - Sep 16 2020 11:28:17)
+SDK version:v4.0.1-193-ge7ac221b4
+compile time(98b95fc):Oct 29 2020 11:23:25
+Bin version:2.1.0(MINI-1)
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.4 AT+CMD? — 查询所有支持的命令</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 列出当前固件支持的所有 AT 命令及每种命令类型的支持情况（测试/查询/设置/执行）。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-3760991721681338261">AT+CMD?
+          <button class="copy-btn" onclick="copyText(this,`AT+CMD?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-7640658886245048140">+CMD:&lt;index&gt;,&lt;AT command name&gt;,&lt;support
+          test&gt;,&lt;support query&gt;,&lt;support set&gt;,&lt;support execute&gt;
+          ...
+          OK
+          <button class="copy-btn" onclick="copyText(this,`+CMD:<index>,<AT command name>,<support test>,<support query>,<support set>,<support execute>
+...
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--2579118133653781461">AT+CMD?
+
+          +CMD:0,"AT",0,0,1,1
+          +CMD:1,"AT+RST",0,0,0,1
+          ...
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CMD?
+
++CMD:0," AT",0,0,1,1 +CMD:1,"AT+RST",0,0,0,1 ... OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.5 AT+GSLP — 进入 Deep-sleep 模式</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 使 ESP8266 进入深度睡眠指定时长（毫秒）。ESP8266 最大约 3 小时，需将 GPIO16 连接至 RST 管脚才能定时唤醒。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-1848839433366815883">AT+GSLP=&lt;time&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+GSLP=<time>`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--2307193571615875326">&lt;time&gt;
+          OK
+          <button class="copy-btn" onclick="copyText(this,`<time>
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-8799778152337992342">AT+GSLP=5000
+
+          5000
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+GSLP=5000
+
+5000
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.6 ATE — 开启或关闭 AT 回显功能</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 控制是否在响应中回显发送的 AT 命令。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--5455313741729159170">ATE0 // 关闭回显
+          ATE1 // 开启回显（默认）
+          <button class="copy-btn" onclick="copyText(this,`ATE0   // 关闭回显
+ATE1   // 开启回显（默认）`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--5466007364009847623">OK
+          <button class="copy-btn" onclick="copyText(this,`OK`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-4883276047473846325">ATE0
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`ATE0
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.7 AT+RESTORE — 恢复出厂设置</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 擦除所有保存到 flash 的参数并恢复为默认值，命令执行后自动重启。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--9150227349841318862">AT+RESTORE
+          <button class="copy-btn" onclick="copyText(this,`AT+RESTORE`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-5138940225861185432">OK
+          <button class="copy-btn" onclick="copyText(this,`OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.8 AT+UART_CUR — 设置 UART 当前临时配置（不保存到 flash）</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 临时修改串口参数（波特率、数据位、停止位、校验位、流控），重启后失效。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--6421068265156152399">AT+UART_CUR?
+          <button class="copy-btn" onclick="copyText(this,`AT+UART_CUR?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--5204860558702888101">
+          AT+UART_CUR=&lt;baudrate&gt;,&lt;databits&gt;,&lt;stopbits&gt;,&lt;parity&gt;,&lt;flow control&gt;
+          <button class="copy-btn"
+            onclick="copyText(this,`AT+UART_CUR=<baudrate>,<databits>,<stopbits>,<parity>,<flow control>`)">📋
+            复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**参数说明**:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>参数</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>`<baudrate>`</td>
+            <td>波特率，ESP8266 支持 80 ~ 4500000</td>
+          </tr>
+          <tr>
+            <td>`<databits>`</td>
+            <td>数据位: 5/6/7/8</td>
+          </tr>
+          <tr>
+            <td>`<stopbits>`</td>
+            <td>停止位: 1=1bit, 2=1.5bit, 3=2bit</td>
+          </tr>
+          <tr>
+            <td>`<parity>`</td>
+            <td>校验: 0=None, 1=Odd, 2=Even</td>
+          </tr>
+          <tr>
+            <td>`<flow control>`</td>
+            <td>流控: 0=关闭, 1=RTS, 2=CTS, 3=RTS+CTS</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--2207701351464715213">AT+UART_CUR=115200,8,1,0,0
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+UART_CUR=115200,8,1,0,0
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.9 AT+UART_DEF — 设置 UART 默认配置（保存到 flash）</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 修改串口参数并保存到 flash，重启后仍然有效。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--5450251864328097423">AT+UART_DEF?
+          <button class="copy-btn" onclick="copyText(this,`AT+UART_DEF?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-7478467367813281201">
+          AT+UART_DEF=&lt;baudrate&gt;,&lt;databits&gt;,&lt;stopbits&gt;,&lt;parity&gt;,&lt;flow control&gt;
+          <button class="copy-btn"
+            onclick="copyText(this,`AT+UART_DEF=<baudrate>,<databits>,<stopbits>,<parity>,<flow control>`)">📋
+            复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**参数说明**: 同 AT+UART_CUR</p>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-6018144922393691437">AT+UART_DEF=115200,8,1,0,0
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+UART_DEF=115200,8,1,0,0
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.10 AT+SLEEP — 设置睡眠模式</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 ESP8266 的睡眠模式。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--6886232503788225631">AT+SLEEP?
+          <button class="copy-btn" onclick="copyText(this,`AT+SLEEP?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-173506202420872795">AT+SLEEP=&lt;sleep mode&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+SLEEP=<sleep mode>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**参数说明**:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>值</th>
+            <th>模式</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>0</td>
+            <td>禁用睡眠模式</td>
+          </tr>
+          <tr>
+            <td>1</td>
+            <td>Modem-sleep DTIM 模式</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>Light-sleep 模式</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>Modem-sleep listen interval 模式</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--4806031709455955547">AT+SLEEP=0
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+SLEEP=0
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.11 AT+SYSRAM? — 查询剩余堆空间</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 查询当前剩余堆空间和最小堆空间大小（单位字节）。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--3319700096648263824">AT+SYSRAM?
+          <button class="copy-btn" onclick="copyText(this,`AT+SYSRAM?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--1096812148919989046">+SYSRAM:&lt;remaining RAM size&gt;,&lt;minimum heap
+          size&gt;
+          OK
+          <button class="copy-btn" onclick="copyText(this,`+SYSRAM:<remaining RAM size>,<minimum heap size>
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-5147915402569679983">AT+SYSRAM?
+
+          +SYSRAM:148408,84044
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+SYSRAM?
+
++SYSRAM:148408,84044
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.12 AT+SYSMSG — 查询/设置系统提示信息</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 控制连接/断开等事件是否输出提示信息。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--7185511420419613577">AT+SYSMSG?
+          <button class="copy-btn" onclick="copyText(this,`AT+SYSMSG?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-7220660874395179447">AT+SYSMSG=&lt;state&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+SYSMSG=<state>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**参数说明**:</p>
+      <p style="font-size:14px;color:#555;margin:6px 0">- Bit0: 退出透传时是否打印 `+QUITT`</p>
+      <p style="font-size:14px;color:#555;margin:6px 0">- Bit1: 连接时提示信息类型（0=简单版, 1=详细版）</p>
+      <p style="font-size:14px;color:#555;margin:6px 0">- Bit2: 连接状态提示（Wi-Fi/socket/BLE 状态变化）</p>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-9073904969970071105">AT+SYSMSG=2
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+SYSMSG=2
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.13 AT+USERRAM — 操作用户空闲 RAM</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 分配/读写/释放用户的空闲 RAM 空间。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-3289566912820543563">AT+USERRAM=&lt;operation&gt;,&lt;size&gt;[,&lt;offset&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+USERRAM=<operation>,<size>[,<offset>]`)">📋 复制</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>操作</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>0</td>
+            <td>释放用户 RAM 空间</td>
+          </tr>
+          <tr>
+            <td>1</td>
+            <td>分配用户 RAM 空间</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>写入数据</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>读取数据</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>清除数据</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-2418189663731832367">// 分配 1KB RAM
+          AT+USERRAM=1,1024
+
+          // 写入 500 字节
+          AT+USERRAM=2,500
+
+          // 从偏移 100 处读 64 字节
+          AT+USERRAM=3,64,100
+
+          // 释放 RAM
+          AT+USERRAM=0
+          <button class="copy-btn" onclick="copyText(this,`// 分配 1KB RAM
+AT+USERRAM=1,1024
+
+// 写入 500 字节
+AT+USERRAM=2,500
+
+// 从偏移 100 处读 64 字节
+AT+USERRAM=3,64,100
+
+// 释放 RAM
+AT+USERRAM=0`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.14 AT+SYSFLASH — 查询或读写 flash 用户分区</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 读、写、擦除 flash 中的自定义用户分区（需烧录 `at_customize.bin`）。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-5927326709636990844">AT+SYSFLASH?
+          <button class="copy-btn" onclick="copyText(this,`AT+SYSFLASH?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--5676888805809638021">
+          AT+SYSFLASH=&lt;operation&gt;,&lt;partition&gt;,&lt;offset&gt;,&lt;length&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+SYSFLASH=<operation>,<partition>,<offset>,<length>`)">📋
+            复制</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>操作</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>0</td>
+            <td>擦除分区</td>
+          </tr>
+          <tr>
+            <td>1</td>
+            <td>写分区</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>读分区</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-2480484472765722770">// 读取 100 字节
+          AT+SYSFLASH=2,"ble_data",0,100
+
+          // 写入 10 字节
+          AT+SYSFLASH=1,"ble_data",100,10
+
+          // 擦除 8192 字节
+          AT+SYSFLASH=0,"ble_data",4096,8192
+          <button class="copy-btn" onclick="copyText(this,`// 读取 100 字节
+AT+SYSFLASH=2," ble_data",0,100 // 写入 10 字节 AT+SYSFLASH=1,"ble_data",100,10 // 擦除 8192 字节
+            AT+SYSFLASH=0,"ble_data",4096,8192`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.15 AT+RFPOWER — 查询/设置 RF TX Power</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 设置 Wi-Fi 射频发射功率。ESP8266 取值范围 [40,82]，单位 0.25dBm。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--6656150759924014393">AT+RFPOWER?
+          <button class="copy-btn" onclick="copyText(this,`AT+RFPOWER?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-4223067490825751214">AT+RFPOWER=&lt;wifi_power&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+RFPOWER=<wifi_power>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**ESP8266 功率等级对照**:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>设定值</th>
+            <th>实际值</th>
+            <th>功率</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>[40,47]</td>
+            <td>32</td>
+            <td>8 dBm</td>
+          </tr>
+          <tr>
+            <td>[48,55]</td>
+            <td>48</td>
+            <td>12 dBm</td>
+          </tr>
+          <tr>
+            <td>[56,63]</td>
+            <td>56</td>
+            <td>14 dBm</td>
+          </tr>
+          <tr>
+            <td>[64,67]</td>
+            <td>64</td>
+            <td>16 dBm</td>
+          </tr>
+          <tr>
+            <td>[68,73]</td>
+            <td>68</td>
+            <td>17 dBm</td>
+          </tr>
+          <tr>
+            <td>[74,77]</td>
+            <td>74</td>
+            <td>18.5 dBm</td>
+          </tr>
+          <tr>
+            <td>[78,81]</td>
+            <td>78</td>
+            <td>19.5 dBm</td>
+          </tr>
+          <tr>
+            <td>82</td>
+            <td>82</td>
+            <td>20.5 dBm</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--7141208741222867869">AT+RFPOWER=78
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+RFPOWER=78
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.16 AT+SYSROLLBACK — 回滚固件</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 回滚到另一个 OTA 分区的固件版本。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-1857757920156528076">AT+SYSROLLBACK
+          <button class="copy-btn" onclick="copyText(this,`AT+SYSROLLBACK`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--1627385827049237731">OK
+          <button class="copy-btn" onclick="copyText(this,`OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.17 AT+SYSTIMESTAMP — 查询/设置本地时间戳</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 查询或设置 Unix 时间戳（秒），配合 SNTP 使用。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--8686696189453811158">AT+SYSTIMESTAMP?
+          <button class="copy-btn" onclick="copyText(this,`AT+SYSTIMESTAMP?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-653498934470580474">AT+SYSTIMESTAMP=&lt;Unix_timestamp&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+SYSTIMESTAMP=<Unix_timestamp>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-2844415913453456493">AT+SYSTIMESTAMP=1565853509
+          // 2019-08-15 15:18:29
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+SYSTIMESTAMP=1565853509
+// 2019-08-15 15:18:29
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.18 AT+SYSLOG — 启用或禁用 AT 错误代码提示</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 开启后命令失败时会输出 `ERR CODE:0x%08x` 详细错误码。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-8001467368313541454">AT+SYSLOG?
+          <button class="copy-btn" onclick="copyText(this,`AT+SYSLOG?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--862258301459295325">AT+SYSLOG=&lt;status&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+SYSLOG=<status>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--1604795496255665017">AT+SYSLOG=1
+
+          OK
+
+          AT+FAKE
+
+          ERR CODE:0x01090000
+          ERROR
+          <button class="copy-btn" onclick="copyText(this,`AT+SYSLOG=1
+
+OK
+
+AT+FAKE
+
+ERR CODE:0x01090000
+ERROR`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.19 AT+SLEEPWKCFG — 设置 Light-sleep 唤醒源</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 Light-sleep 的唤醒方式。ESP8266 的 GPIO16 不能作为唤醒引脚。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-4850652572455082124">AT+SLEEPWKCFG=&lt;wakeup
+          source&gt;,&lt;param1&gt;[,&lt;param2&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+SLEEPWKCFG=<wakeup source>,<param1>[,<param2>]`)">📋
+            复制</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>唤醒源</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>0</td>
+            <td>定时器唤醒，param1=睡眠时间(ms)</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>GPIO 唤醒，param1=GPIO引脚, param2=电平(0低/1高)</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-8212187758485389219">// 定时器唤醒，1秒
+          AT+SLEEPWKCFG=0,1000
+
+          // GPIO12 低电平唤醒
+          AT+SLEEPWKCFG=2,12,0
+          <button class="copy-btn" onclick="copyText(this,`// 定时器唤醒，1秒
+AT+SLEEPWKCFG=0,1000
+
+// GPIO12 低电平唤醒
+AT+SLEEPWKCFG=2,12,0`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.20 AT+SYSSTORE — 设置参数存储模式</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 控制后续设置命令的配置是否保存到 flash。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--43541699336165220">AT+SYSSTORE?
+          <button class="copy-btn" onclick="copyText(this,`AT+SYSSTORE?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--1566082848160597219">AT+SYSSTORE=&lt;store_mode&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+SYSSTORE=<store_mode>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--962286248767443639">AT+SYSSTORE=0
+          AT+CWMODE=1 // 不保存
+          AT+SYSSTORE=1
+          AT+CWMODE=3 // 保存到 flash
+          <button class="copy-btn" onclick="copyText(this,`AT+SYSSTORE=0
+AT+CWMODE=1          // 不保存
+AT+SYSSTORE=1
+AT+CWMODE=3          // 保存到 flash`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>1.21 AT+SYSREG — 读写寄存器</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 直接读写芯片内部寄存器地址。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-2305249166859317164">AT+SYSREG=&lt;direct&gt;,&lt;address&gt;[,&lt;write
+          value&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+SYSREG=<direct>,<address>[,<write value>]`)">📋
+            复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--1353270842277234149">// 读寄存器
+          AT+SYSREG=0,0x3F40402C
+
+          // 写寄存器
+          AT+SYSREG=1,0x3F404010,0x2
+          <button class="copy-btn" onclick="copyText(this,`// 读寄存器
+AT+SYSREG=0,0x3F40402C
+
+// 写寄存器
+AT+SYSREG=1,0x3F404010,0x2`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <h2 class="section-title" id="2. Wi-Fi AT 命令">2. Wi-Fi AT 命令</h2>
+  </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.1 AT+CWMODE — 查询/设置 Wi-Fi 模式</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 设置 ESP8266 的工作模式：Station、SoftAP 或 Station+SoftAP。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-8821525769934930003">AT+CWMODE?
+          <button class="copy-btn" onclick="copyText(this,`AT+CWMODE?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--3352257317888225083">AT+CWMODE=&lt;mode&gt;[,&lt;auto_connect&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+CWMODE=<mode>[,<auto_connect>]`)">📋 复制</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>mode</th>
+            <th>模式</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>0</td>
+            <td>无 Wi-Fi 模式，关闭 RF</td>
+          </tr>
+          <tr>
+            <td>1</td>
+            <td>Station 模式</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>SoftAP 模式</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>SoftAP+Station 模式</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--7999572246166390714">AT+CWMODE=1
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CWMODE=1
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.2 AT+CWJAP — 连接 AP</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 连接指定 SSID 的 Wi-Fi 热点。ESP8266 作为 Station 连接路由器。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--1695533544810613827">AT+CWJAP?
+          <button class="copy-btn" onclick="copyText(this,`AT+CWJAP?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--5723675942950341284">
+          AT+CWJAP=&lt;ssid&gt;,&lt;pwd&gt;[,&lt;bssid&gt;][,&lt;pci_en&gt;][,&lt;reconn_interval&gt;][,&lt;listen_interval&gt;][,&lt;scan_mode&gt;][,&lt;jap_timeout&gt;][,&lt;pmf&gt;]
+          <button class="copy-btn"
+            onclick="copyText(this,`AT+CWJAP=<ssid>,<pwd>[,<bssid>][,<pci_en>][,<reconn_interval>][,<listen_interval>][,<scan_mode>][,<jap_timeout>][,<pmf>]`)">📋
+            复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--6073320060577851588">WIFI CONNECTED
+          WIFI GOT IP
+          OK
+          <button class="copy-btn" onclick="copyText(this,`WIFI CONNECTED
+WIFI GOT IP
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-2582794444365836460">// 基本连接
+          AT+CWJAP="WiFi_SSID","password"
+
+          WIFI CONNECTED
+          WIFI GOT IP
+          OK
+
+          // 指定 BSSID 连接（多个 AP 同名时）
+          AT+CWJAP="abc","0123456789","ca:d7:19:d8:a6:44"
+          <button class="copy-btn" onclick="copyText(this,`// 基本连接
+AT+CWJAP=" WiFi_SSID","password" WIFI CONNECTED WIFI GOT IP OK // 指定 BSSID 连接（多个 AP 同名时） AT+CWJAP="abc"
+            ,"0123456789","ca:d7:19:d8:a6:44"`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.3 AT+CWRECONNCFG — 查询/设置 Wi-Fi 重连配置</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 Wi-Fi 断开后的自动重连间隔和次数。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--542018754271231509">AT+CWRECONNCFG?
+          <button class="copy-btn" onclick="copyText(this,`AT+CWRECONNCFG?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-6055978895806942508">AT+CWRECONNCFG=&lt;interval_second&gt;,&lt;repeat_count&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CWRECONNCFG=<interval_second>,<repeat_count>`)">📋
+            复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--7085961590812084855">AT+CWRECONNCFG=1,100
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CWRECONNCFG=1,100
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.4 AT+CWLAPOPT — 设置扫描结果属性</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 `AT+CWLAP` 命令扫描结果的显示内容和过滤条件。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-586530023222641619">AT+CWLAPOPT=&lt;reserved&gt;,&lt;print mask&gt;[,&lt;rssi
+          filter&gt;][,&lt;authmode mask&gt;]
+          <button class="copy-btn"
+            onclick="copyText(this,`AT+CWLAPOPT=<reserved>,<print mask>[,<rssi filter>][,<authmode mask>]`)">📋
+            复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--4061094542294473128">// 显示加密、SSID、RSSI、MAC、信道
+          AT+CWLAPOPT=1,31
+
+          // 只显示 OPEN 方式的 AP
+          AT+CWLAPOPT=1,31,-100,1
+          <button class="copy-btn" onclick="copyText(this,`// 显示加密、SSID、RSSI、MAC、信道
+AT+CWLAPOPT=1,31
+
+// 只显示 OPEN 方式的 AP
+AT+CWLAPOPT=1,31,-100,1`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.5 AT+CWLAP — 扫描可用 AP</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 扫描周围 Wi-Fi 热点。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--7122401623570816685">AT+CWLAP
+          <button class="copy-btn" onclick="copyText(this,`AT+CWLAP`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--783693752779823160">AT+CWLAP
+
+          +CWLAP:3,"WiFi_SSID",-45,"ca:d7:19:d8:a6:44",6,0,0,4,4,7,0
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CWLAP
+
++CWLAP:3," WiFi_SSID",-45,"ca:d7:19:d8:a6:44",6,0,0,4,4,7,0 OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.6 AT+CWQAP — 断开与 AP 的连接</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 断开 ESP8266 Station 当前连接的 AP。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-4584168487401757678">AT+CWQAP
+          <button class="copy-btn" onclick="copyText(this,`AT+CWQAP`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--3323239797896211566">OK
+          <button class="copy-btn" onclick="copyText(this,`OK`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--2790307553104811939">AT+CWQAP
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CWQAP
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.7 AT+CWSAP — 配置 SoftAP 参数</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 ESP8266 SoftAP 模式的 SSID、密码、信道、加密方式等。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--1018198729303814715">AT+CWSAP?
+          <button class="copy-btn" onclick="copyText(this,`AT+CWSAP?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-847026219858443440">
+          AT+CWSAP=&lt;ssid&gt;,&lt;pwd&gt;,&lt;chl&gt;,&lt;ecn&gt;[,&lt;max conn&gt;][,&lt;ssid hidden&gt;]
+          <button class="copy-btn"
+            onclick="copyText(this,`AT+CWSAP=<ssid>,<pwd>,<chl>,<ecn>[,<max conn>][,<ssid hidden>]`)">📋 复制</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>ecn</th>
+            <th>加密方式</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>0</td>
+            <td>OPEN</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>WPA_PSK</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>WPA2_PSK</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>WPA_WPA2_PSK</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-5912053969212273356">AT+CWSAP="ESP_SoftAP","1234567890",5,3
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CWSAP=" ESP_SoftAP","1234567890",5,3 OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.8 AT+CWLIF — 查询 SoftAP 连接的 Station 信息</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 查询连接到 ESP8266 SoftAP 的客户端 IP 和 MAC。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--4054190898744069221">AT+CWLIF
+          <button class="copy-btn" onclick="copyText(this,`AT+CWLIF`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--1449838484145869172">+CWLIF:&lt;ip addr&gt;,&lt;mac&gt;
+          OK
+          <button class="copy-btn" onclick="copyText(this,`+CWLIF:<ip addr>,<mac>
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--8333879546141174959">AT+CWLIF
+
+          +CWLIF:"192.168.4.2","a4:cf:12:34:56:78"
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CWLIF
+
++CWLIF:" 192.168.4.2","a4:cf:12:34:56:78" OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.9 AT+CWQIF — 断开 Station 与 SoftAP 的连接</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 断开指定或所有连接到 SoftAP 的客户端。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-4366305134513187178">AT+CWQIF
+          <button class="copy-btn" onclick="copyText(this,`AT+CWQIF`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-9111473469760123234">AT+CWQIF=&lt;mac&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CWQIF=<mac>`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.10 AT+CWDHCP — 启用/禁用 DHCP</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 控制 Station 和 SoftAP 的 DHCP 客户端/服务器。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--7784562261301209815">AT+CWDHCP?
+          <button class="copy-btn" onclick="copyText(this,`AT+CWDHCP?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--6827566221546025735">AT+CWDHCP=&lt;operate&gt;,&lt;mode&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CWDHCP=<operate>,<mode>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-4602611345602625427">// 启用 Station DHCP
+          AT+CWDHCP=1,1
+
+          // 禁用 SoftAP DHCP
+          AT+CWDHCP=0,2
+          <button class="copy-btn" onclick="copyText(this,`// 启用 Station DHCP
+AT+CWDHCP=1,1
+
+// 禁用 SoftAP DHCP
+AT+CWDHCP=0,2`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.11 AT+CWDHCPS — 设置 SoftAP DHCP 分配的 IP 范围</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 SoftAP 模式下 DHCP 服务器分配的 IP 地址池。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--9072354692233006449">AT+CWDHCPS?
+          <button class="copy-btn" onclick="copyText(this,`AT+CWDHCPS?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--50966940537974576">AT+CWDHCPS=&lt;enable&gt;,&lt;lease time&gt;,&lt;start
+          IP&gt;,&lt;end IP&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CWDHCPS=<enable>,<lease time>,<start IP>,<end IP>`)">📋
+            复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-8974533484174095677">AT+CWDHCPS=1,3,"192.168.4.10","192.168.4.15"
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CWDHCPS=1,3," 192.168.4.10","192.168.4.15" OK`)">📋
+            复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.12 AT+CWAUTOCONN — 设置上电自动连接 AP</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 ESP8266 上电后是否自动连接之前保存的 AP。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--3021601425959433887">AT+CWAUTOCONN=&lt;enable&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CWAUTOCONN=<enable>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-1649237214956407934">AT+CWAUTOCONN=1
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CWAUTOCONN=1
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.13 AT+CWAPPROTO — 查询/设置 SoftAP 的 802.11 协议标准</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 SoftAP 模式下的 802.11 b/g/n 协议。ESP8266 默认为 802.11bg。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--2000005129956785411">AT+CWAPPROTO?
+          <button class="copy-btn" onclick="copyText(this,`AT+CWAPPROTO?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--5674523126681129408">AT+CWAPPROTO=&lt;protocol&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CWAPPROTO=<protocol>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--2322761048932609223">// 启用 bgn
+          AT+CWAPPROTO=7
+          <button class="copy-btn" onclick="copyText(this,`// 启用 bgn
+AT+CWAPPROTO=7`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.14 AT+CWSTAPROTO — 设置 Station 的 802.11 协议标准</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 Station 模式下的 802.11 b/g/n 协议。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-6000500366919450243">AT+CWSTAPROTO?
+          <button class="copy-btn" onclick="copyText(this,`AT+CWSTAPROTO?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-5979964426566672342">AT+CWSTAPROTO=&lt;protocol&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CWSTAPROTO=<protocol>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--8029892948727608932">// 启用 bgn
+          AT+CWSTAPROTO=7
+          <button class="copy-btn" onclick="copyText(this,`// 启用 bgn
+AT+CWSTAPROTO=7`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.15 AT+CIPSTAMAC — 查询/设置 Station MAC 地址</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 查询或设置 ESP8266 Station 接口的 MAC 地址。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-4032244856705777863">AT+CIPSTAMAC?
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSTAMAC?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-5894063599311046147">AT+CIPSTAMAC=&lt;mac&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSTAMAC=<mac>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--4357390259172469467">AT+CIPSTAMAC="1a:fe:35:98:d3:7b"
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSTAMAC=" 1a:fe:35:98:d3:7b" OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.16 AT+CIPAPMAC — 查询/设置 SoftAP MAC 地址</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 查询或设置 ESP8266 SoftAP 接口的 MAC 地址。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-2502729529913229315">AT+CIPAPMAC?
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPAPMAC?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--1931217981294276843">AT+CIPAPMAC=&lt;mac&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPAPMAC=<mac>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-3738236369516927330">AT+CIPAPMAC="18:fe:35:98:d3:7b"
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPAPMAC=" 18:fe:35:98:d3:7b" OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.17 AT+CIPSTA — 查询/设置 Station IP 地址</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 设置 ESP8266 Station 接口的静态 IP 地址（需关闭 DHCP）。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--8139874689565245004">AT+CIPSTA?
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSTA?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--4149788107161156392">
+          AT+CIPSTA=&lt;"ip"&gt;[,&lt;"gateway"&gt;,&lt;"netmask"&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSTA=<" ip">[,<"gateway">,<"netmask">]`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-1697466507824762337">AT+CIPSTA="192.168.6.100","192.168.6.1","255.255.255.0"
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSTA=" 192.168.6.100","192.168.6.1","255.255.255.0"
+            OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.18 AT+CIPAP — 查询/设置 SoftAP IP 地址</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 设置 ESP8266 SoftAP 接口的静态 IP 地址。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-976633655084529801">AT+CIPAP?
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPAP?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--6162330880760979927">AT+CIPAP=&lt;"ip"&gt;[,&lt;"gateway"&gt;,&lt;"netmask"&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPAP=<" ip">[,<"gateway">,<"netmask">]`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--3850749986875798332">AT+CIPAP="192.168.5.1","192.168.5.1","255.255.255.0"
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPAP=" 192.168.5.1","192.168.5.1","255.255.255.0"
+            OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.19 AT+CWSTARTSMART — 开启 SmartConfig</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 启动 SmartConfig 配网功能（ESP-TOUCH / AirKiss），使用手机 APP 将 Wi-Fi 信息发送给 ESP8266。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--5220228765454041038">AT+CWSTARTSMART
+          <button class="copy-btn" onclick="copyText(this,`AT+CWSTARTSMART`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--2195799397990400498">AT+CWSTARTSMART=&lt;type&gt;[,&lt;auth floor&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+CWSTARTSMART=<type>[,<auth floor>]`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-54551191651275600">AT+CWMODE=1
+          AT+CWSTARTSMART
+          <button class="copy-btn" onclick="copyText(this,`AT+CWMODE=1
+AT+CWSTARTSMART`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.20 AT+CWSTOPSMART — 停止 SmartConfig</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 停止 SmartConfig 配网，释放内存。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--1597404364771028845">AT+CWSTOPSMART
+          <button class="copy-btn" onclick="copyText(this,`AT+CWSTOPSMART`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--470304844218288864">AT+CWSTOPSMART
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CWSTOPSMART
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.21 AT+WPS — 设置 WPS 功能</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 通过 WPS (Wi-Fi Protected Setup) 连接路由器。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--8287967999504204273">AT+WPS=&lt;enable&gt;[,&lt;auth floor&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+WPS=<enable>[,<auth floor>]`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--8807143152027156267">AT+CWMODE=1
+          AT+WPS=1
+          <button class="copy-btn" onclick="copyText(this,`AT+CWMODE=1
+AT+WPS=1`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.22 AT+MDNS — 设置 mDNS 功能</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 mDNS 服务，使局域网内可通过主机名发现设备。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-7972684543894775490">
+          AT+MDNS=&lt;enable&gt;[,&lt;hostname&gt;,&lt;service_name&gt;,&lt;port&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+MDNS=<enable>[,<hostname>,<service_name>,<port>]`)">📋
+            复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--7684938432298493844">AT+MDNS=1,"espressif","_iot",8080
+
+          AT+MDNS=0
+          <button class="copy-btn" onclick="copyText(this,`AT+MDNS=1," espressif","_iot",8080 AT+MDNS=0`)">📋
+            复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.23 AT+CWHOSTNAME — 查询/设置 Station 主机名</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 设置 ESP8266 Station 在路由器上显示的主机名。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--7896469338289859786">AT+CWHOSTNAME?
+          <button class="copy-btn" onclick="copyText(this,`AT+CWHOSTNAME?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--3924466910928134094">AT+CWHOSTNAME=&lt;hostname&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CWHOSTNAME=<hostname>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--2926500662829807150">AT+CWHOSTNAME="my_esp8266"
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CWHOSTNAME=" my_esp8266" OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>2.24 AT+CWCOUNTRY — 查询/设置 Wi-Fi 国家码</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 Wi-Fi 国家代码以符合当地无线电法规。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-2929380509041593556">AT+CWCOUNTRY?
+          <button class="copy-btn" onclick="copyText(this,`AT+CWCOUNTRY?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--6100596879814124441">
+          AT+CWCOUNTRY=&lt;country_policy&gt;,&lt;country_code&gt;,&lt;start_channel&gt;,&lt;total_channel_count&gt;
+          <button class="copy-btn"
+            onclick="copyText(this,`AT+CWCOUNTRY=<country_policy>,<country_code>,<start_channel>,<total_channel_count>`)">📋
+            复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-8765232921962900623">AT+CWCOUNTRY=1,"CN",1,13
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CWCOUNTRY=1," CN",1,13 OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <h2 class="section-title" id="3. TCP/IP AT 命令">3. TCP/IP AT 命令</h2>
+  </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.1 AT+CIPV6 — 启用/禁用 IPv6</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 使能或禁用 IPv6 网络协议栈。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--3540950094741028825">AT+CIPV6?
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPV6?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-767834156085157090">AT+CIPV6=&lt;enable&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPV6=<enable>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-7062531536694053529">AT+CIPV6=1
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPV6=1
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.2 AT+CIPSTATUS — 查询连接状态</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 查询当前 Wi-Fi 状态和 TCP/UDP/SSL 连接信息。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--2528756154475083746">AT+CIPSTATUS
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSTATUS`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--3935696508149692273">STATUS:&lt;stat&gt;
+          +CIPSTATUS:&lt;link ID&gt;,&lt;"type"&gt;,&lt;"remote IP"&gt;,&lt;remote port&gt;,&lt;local
+          port&gt;,&lt;tetype&gt;
+          OK
+          <button class="copy-btn" onclick="copyText(this,`STATUS:<stat>
++CIPSTATUS:<link ID>,<" type">,<"remote IP">,<remote port>,<local port>,<tetype>
+                    OK`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**状态值**:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>stat</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>0</td>
+            <td>未初始化</td>
+          </tr>
+          <tr>
+            <td>1</td>
+            <td>已初始化，未连接</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>已连接 AP，获得 IP</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>已建立 TCP/UDP/SSL</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>所有连接已断开</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>开始过连接但未连上</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--3387727003109719727">AT+CIPSTATUS
+
+          STATUS:2
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSTATUS
+
+STATUS:2
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.3 AT+CIPDOMAIN — 域名解析</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 DNS 解析域名得到 IP 地址。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-2064194310531051511">AT+CIPDOMAIN=&lt;"domain name"&gt;[,&lt;ip network&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPDOMAIN=<" domain name">[,<ip network>]`)">📋
+              复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-2891643972615014114">AT+CIPDOMAIN="iot.espressif.cn"
+
+          +CIPDOMAIN:"192.168.1.100"
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPDOMAIN=" iot.espressif.cn" +CIPDOMAIN:"192.168.1.100"
+            OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.4 AT+CIPSTART — 建立 TCP/UDP/SSL 连接</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 建立 TCP 客户端、UDP 或 SSL 连接。</div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**建立 TCP 连接**:</p>
+      <p style="font-size:14px;color:#555;margin:6px 0">单连接模式:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-5963866009195617344">AT+CIPSTART=&lt;"type"&gt;,&lt;"remote host"&gt;,&lt;remote
+          port&gt;[,&lt;keep alive&gt;][,&lt;"local IP"&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSTART=<" type">,<"remote host">,<remote port>[,<keep
+                  alive>][,<"local IP">]`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">多连接模式:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--6096330235652773177">AT+CIPSTART=&lt;link ID&gt;,&lt;"type"&gt;,&lt;"remote
+          host"&gt;,&lt;remote port&gt;[,&lt;keep alive&gt;][,&lt;"local IP"&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSTART=<link ID>,<" type">,<"remote host">,<remote port>
+                [,<keep alive>][,<"local IP">]`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**建立 UDP 传输**:</p>
+      <p style="font-size:14px;color:#555;margin:6px 0">单连接:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--6799055238564578487">AT+CIPSTART=&lt;"type"&gt;,&lt;"remote host"&gt;,&lt;remote
+          port&gt;[,&lt;local port&gt;,&lt;mode&gt;,&lt;"local IP"&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSTART=<" type">,<"remote host">,<remote port>[,<local
+                  port>,<mode>,<"local IP">]`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**建立 SSL 连接**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--2130488199393705840">AT+CIPSTART=[&lt;link ID&gt;,]&lt;"type"&gt;,&lt;"remote
+          host"&gt;,&lt;remote port&gt;[,&lt;keep alive&gt;,&lt;"local IP"&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSTART=[<link ID>,]<" type">,<"remote host">,<remote
+                port>[,<keep alive>,<"local IP">]`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="note">⚠️ <strong>注意:</strong> ESP8266 只能创建一条 SSL 连接，且 SSL 连接需占用大量内存。</div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-4109796954860237167">// TCP 连接
+          AT+CIPSTART="TCP","192.168.1.100",8080
+
+          CONNECT
+          OK
+
+          // TCP 多连接
+          AT+CIPMUX=1
+          AT+CIPSTART=0,"TCP","192.168.1.100",8080
+
+          // UDP
+          AT+CIPSTART="UDP","192.168.101.110",1000,1002,2
+
+          // SSL
+          AT+CIPSTART="SSL","iot.espressif.cn",8443
+          <button class="copy-btn" onclick="copyText(this,`// TCP 连接
+AT+CIPSTART=" TCP","192.168.1.100",8080 CONNECT OK // TCP 多连接 AT+CIPMUX=1 AT+CIPSTART=0,"TCP","192.168.1.100",8080 //
+            UDP AT+CIPSTART="UDP" ,"192.168.101.110",1000,1002,2 // SSL AT+CIPSTART="SSL" ,"iot.espressif.cn",8443`)">📋
+            复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.5 AT+CIPSTARTEX — 自动分配 ID 的连接</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 多连接模式下无需手动指定 link ID，系统自动分配。</div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.6 `+++` — 退出透传模式</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 在 Wi-Fi 透传模式下退出回到命令模式。</div>
+      <div class="note">⚠️ <strong>注意:</strong> 三个 `+` 字符前后需保持至少 20ms 静默，字符间隔不超过 20ms。</div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.7 AT+CIPSEND — 发送数据</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 在普通模式或透传模式下发送数据。</div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**普通模式** (指定长度):</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--4650407581724499882">AT+CIPSEND=&lt;length&gt; // 单连接
+          AT+CIPSEND=&lt;link ID&gt;,&lt;length&gt; // 多连接
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSEND=<length>          // 单连接
+AT+CIPSEND=<link ID>,<length>  // 多连接`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**透传模式**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-4230339528028767173">AT+CIPSEND
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSEND`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--264623621121955280">AT+CIPSEND=10
+
+          &gt; 1234567890
+          SEND OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSEND=10
+
+> 1234567890
+SEND OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.8 AT+CIPSENDEX — 扩展方式发送数据</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 在普通模式下发送数据，支持使用 `\0`（0x5C 0x30）触发发送。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-2711903500770207399">AT+CIPSENDEX=&lt;length&gt; // 单连接
+          AT+CIPSENDEX=&lt;link ID&gt;,&lt;length&gt; // 多连接
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSENDEX=<length>          // 单连接
+AT+CIPSENDEX=<link ID>,<length>  // 多连接`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--8152582747399306483">AT+CIPSENDEX=100
+
+          &gt; hello\0
+          SEND OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSENDEX=100
+
+> hello\0
+SEND OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.9 AT+CIPCLOSE — 关闭连接</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 关闭 TCP/UDP/SSL 连接。</div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**关闭指定连接** (多连接模式):</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-6289229115906050399">AT+CIPCLOSE=&lt;link ID&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPCLOSE=<link ID>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**关闭当前连接** (单连接模式):</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-3387364113808297122">AT+CIPCLOSE
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPCLOSE`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="note">⚠️ <strong>注意:</strong> link ID=5 表示关闭所有连接。</div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.10 AT+CIFSR — 查询本地 IP 和 MAC 地址</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 查询 ESP8266 所有接口的 IP 和 MAC 地址。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--5630514788376914119">AT+CIFSR
+          <button class="copy-btn" onclick="copyText(this,`AT+CIFSR`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--1936540861404785740">+CIFSR:APIP,&lt;"APIP"&gt;
+          +CIFSR:APMAC,&lt;"APMAC"&gt;
+          +CIFSR:STAIP,&lt;"STAIP"&gt;
+          +CIFSR:STAMAC,&lt;"STAMAC"&gt;
+          OK
+          <button class="copy-btn" onclick="copyText(this,`+CIFSR:APIP,<" APIP">
+            +CIFSR:APMAC,<"APMAC">
+              +CIFSR:STAIP,<"STAIP">
+                +CIFSR:STAMAC,<"STAMAC">
+                  OK`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--5824812263366117607">AT+CIFSR
+
+          +CIFSR:APIP,"192.168.4.1"
+          +CIFSR:APMAC,"5a:cf:12:34:56:78"
+          +CIFSR:STAIP,"192.168.1.105"
+          +CIFSR:STAMAC,"5a:cf:12:34:56:79"
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIFSR
+
++CIFSR:APIP," 192.168.4.1" +CIFSR:APMAC,"5a:cf:12:34:56:78" +CIFSR:STAIP,"192.168.1.105"
+            +CIFSR:STAMAC,"5a:cf:12:34:56:79" OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.11 AT+CIPMUX — 启用/禁用多连接模式</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 设置是否支持多路连接（最多 5 路）。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--4092833314890995302">AT+CIPMUX?
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPMUX?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-794991449585129844">AT+CIPMUX=&lt;mode&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPMUX=<mode>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-1549466441611136796">AT+CIPMUX=1
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPMUX=1
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.12 AT+CIPSERVER — 建立/关闭 TCP 服务器</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 在多连接模式下创建 TCP 服务器。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--9180078869295100626">AT+CIPSERVER?
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSERVER?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-2939018914371195758">AT+CIPSERVER=&lt;mode&gt;[,&lt;param2&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSERVER=<mode>[,<param2>]`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="note">⚠️ <strong>注意:</strong> ESP8266 不支持 SSL 服务器。</div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--8066282795797946385">AT+CIPMUX=1
+          AT+CIPSERVER=1,80
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPMUX=1
+AT+CIPSERVER=1,80
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.13 AT+CIPSERVERMAXCONN — 设置服务器最大连接数</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 设置服务器允许建立的最大客户端连接数。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--9080381927585363557">AT+CIPSERVERMAXCONN?
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSERVERMAXCONN?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-6365763910419140658">AT+CIPSERVERMAXCONN=&lt;num&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSERVERMAXCONN=<num>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--5969552352494682910">AT+CIPMUX=1
+          AT+CIPSERVERMAXCONN=2
+          AT+CIPSERVER=1,80
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPMUX=1
+AT+CIPSERVERMAXCONN=2
+AT+CIPSERVER=1,80`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.14 AT+CIPMODE — 查询/设置传输模式</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 设置为普通模式或透传模式。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-5475254319792999039">AT+CIPMODE?
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPMODE?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-8368942340534827275">AT+CIPMODE=&lt;mode&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPMODE=<mode>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--5300741654487316912">AT+CIPMODE=1
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPMODE=1
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.15 AT+SAVETRANSLINK — 设置开机透传模式</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 ESP8266 上电后自动建立 TCP/UDP/SSL 连接并进入透传模式。</div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**TCP/SSL 透传**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-4124921245416831797">AT+SAVETRANSLINK=&lt;mode&gt;,&lt;"remote
+          host"&gt;,&lt;remote port&gt;[,&lt;"type"&gt;,&lt;keep alive&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+SAVETRANSLINK=<mode>,<" remote host">,<remote port>[,
+              <"type">,<keep alive>]`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**UDP 透传**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--1940888905087297031">AT+SAVETRANSLINK=&lt;mode&gt;,&lt;"remote
+          host"&gt;,&lt;remote port&gt;,[&lt;"type"&gt;,&lt;local port&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+SAVETRANSLINK=<mode>,<" remote host">,<remote port>,[
+              <"type">,<local port>]`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--3200273778468346454">AT+SAVETRANSLINK=1,"192.168.6.110",1002,"TCP"
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+SAVETRANSLINK=1," 192.168.6.110",1002,"TCP" OK`)">📋
+            复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.16 AT+CIPSTO — 设置服务器超时时间</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 TCP/SSL 服务器空闲超时断开时间。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-1400418135812497629">AT+CIPSTO?
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSTO?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--1781161631200454457">AT+CIPSTO=&lt;time&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSTO=<time>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-2396450408810382946">AT+CIPSTO=10
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSTO=10
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.17 AT+CIPSNTPCFG — 设置 SNTP 服务器</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 SNTP 时间同步服务器和时区。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--1657443929027745350">AT+CIPSNTPCFG?
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSNTPCFG?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--4750559997589603511">AT+CIPSNTPCFG=&lt;enable&gt;,&lt;timezone&gt;[,&lt;SNTP
+          server1&gt;,&lt;SNTP server2&gt;,&lt;SNTP server3&gt;]
+          <button class="copy-btn"
+            onclick="copyText(this,`AT+CIPSNTPCFG=<enable>,<timezone>[,<SNTP server1>,<SNTP server2>,<SNTP server3>]`)">📋
+            复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--8616502406526547453">AT+CIPSNTPCFG=1,8,"cn.ntp.org.cn","ntp.sjtu.edu.cn"
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSNTPCFG=1,8," cn.ntp.org.cn","ntp.sjtu.edu.cn" OK`)">📋
+            复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.18 AT+CIPSNTPTIME? — 查询 SNTP 时间</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 查询通过 SNTP 获取的网络时间。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-2850450852179218516">AT+CIPSNTPTIME?
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSNTPTIME?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-7189292736374570726">+CIPSNTPTIME:&lt;asctime style time&gt;
+          OK
+          <button class="copy-btn" onclick="copyText(this,`+CIPSNTPTIME:<asctime style time>
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-8138500410991703693">AT+CIPSNTPTIME?
+
+          +CIPSNTPTIME:Mon Dec 12 02:33:32 2016
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSNTPTIME?
+
++CIPSNTPTIME:Mon Dec 12 02:33:32 2016
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.19 AT+CIUPDATE — 通过 Wi-Fi 升级固件</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 通过 OTA 方式升级 ESP8266 AT 固件。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--871428434157155483">AT+CIUPDATE
+          <button class="copy-btn" onclick="copyText(this,`AT+CIUPDATE`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--5862808177098203722">AT+CIUPDATE=&lt;ota
+          mode&gt;[,&lt;version&gt;][,&lt;firmware name&gt;][,&lt;nonblocking&gt;]
+          <button class="copy-btn"
+            onclick="copyText(this,`AT+CIUPDATE=<ota mode>[,<version>][,<firmware name>][,<nonblocking>]`)">📋
+            复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-6130714966696961719">AT+CIUPDATE
+
+          +CIPUPDATE:1
+          +CIPUPDATE:2
+          +CIPUPDATE:3
+          +CIPUPDATE:4
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIUPDATE
+
++CIPUPDATE:1
++CIPUPDATE:2
++CIPUPDATE:3
++CIPUPDATE:4
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.20 AT+CIPDINFO — 设置 +IPD 消息详情</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 控制接收数据时是否显示对端 IP 和端口信息。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--7865609452277706150">AT+CIPDINFO=&lt;mode&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPDINFO=<mode>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--6722747669306695447">AT+CIPDINFO=1
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPDINFO=1
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.21 AT+CIPSSLCCONF — 设置 SSL 客户端配置</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 SSL 连接的证书认证方式。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--6078803030252534592">AT+CIPSSLCCONF?
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSSLCCONF?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--2713006491252579894">
+          AT+CIPSSLCCONF=&lt;auth_mode&gt;[,&lt;pki_number&gt;][,&lt;ca_number&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSSLCCONF=<auth_mode>[,<pki_number>][,<ca_number>]`)">📋
+            复制</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>auth_mode</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>0</td>
+            <td>不认证</td>
+          </tr>
+          <tr>
+            <td>1</td>
+            <td>提供客户端证书</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>校验证书</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>双向认证</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--7987798085860029930">AT+CIPSSLCCONF=0
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSSLCCONF=0
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.22 AT+CIPSSLCCN — 查询/设置 SSL 客户端 Common Name</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 设置 SSL 连接时验证服务器证书的公用名。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-1783508656414959679">AT+CIPSSLCCN=&lt;"common name"&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSSLCCN=<" common name">`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--7692245777687912524">AT+CIPSSLCCN="example.com"
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSSLCCN=" example.com"`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.23 AT+CIPSSLCSNI — 设置 SSL 客户端 SNI</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 设置 SSL ClientHello 中的 SNI (Server Name Indication)。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-3013841370881074777">AT+CIPSSLCSNI=&lt;"sni"&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSSLCSNI=<" sni">`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-8755583068215938721">AT+CIPSSLCSNI="www.example.com"
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSSLCSNI=" www.example.com"`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.24 AT+CIPSSLCALPN — 设置 SSL 客户端 ALPN</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 SSL 连接的应用层协议协商（ALPN）。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-5123921472413189315">
+          AT+CIPSSLCALPN=&lt;counts&gt;[,&lt;"alpn"&gt;][,&lt;"alpn"&gt;][,&lt;"alpn"&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSSLCALPN=<counts>[,<" alpn">][,<"alpn">][,<"alpn">
+                ]`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--6012419830890976061">AT+CIPSSLCALPN=1,"h2"
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSSLCALPN=1," h2"`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.25 AT+CIPSSLCPSK — 设置 SSL 客户端 PSK</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 SSL 连接的预共享密钥（PSK）。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--2448715708543848276">AT+CIPSSLCPSK=&lt;"psk"&gt;,&lt;"hint"&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPSSLCPSK=<" psk">,<"hint">`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.26 AT+CIPRECONNINTV — 设置透传模式重连间隔</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 Wi-Fi 透传模式下连接断开后的自动重连间隔。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-4095512637521619522">AT+CIPRECONNINTV?
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPRECONNINTV?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--5559167299531124055">AT+CIPRECONNINTV=&lt;interval&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPRECONNINTV=<interval>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-7436145401497003910">AT+CIPRECONNINTV=10
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPRECONNINTV=10
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.27 AT+CIPRECVMODE — 设置 Socket 接收模式</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 socket 数据的接收方式。ESP8266 默认接收窗口 5760 字节。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--8697511533030133549">AT+CIPRECVMODE?
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPRECVMODE?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--7305852825217988448">AT+CIPRECVMODE=&lt;mode&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPRECVMODE=<mode>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--1146221343869181067">AT+CIPRECVMODE=1
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPRECVMODE=1
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.28 AT+CIPRECVDATA — 获取被动接收数据</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 在被动接收模式下读取缓存的 socket 数据。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-577125606974941987">AT+CIPRECVDATA=[&lt;link_id&gt;,]&lt;len&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPRECVDATA=[<link_id>,]<len>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-8109658567400107614">AT+CIPRECVDATA=0,100
+
+          +CIPRECVDATA:10,hello
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPRECVDATA=0,100
+
++CIPRECVDATA:10,hello
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.29 AT+CIPRECVLEN? — 查询被动接收数据长度</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 查询被动接收模式下各连接缓存的数据长度。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--3768373203568634873">AT+CIPRECVLEN?
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPRECVLEN?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-7109444205075023981">
+          +CIPRECVLEN:&lt;link0_len&gt;,&lt;link1_len&gt;,&lt;link2_len&gt;,&lt;link3_len&gt;,&lt;link4_len&gt;
+          OK
+          <button class="copy-btn" onclick="copyText(this,`+CIPRECVLEN:<link0_len>,<link1_len>,<link2_len>,<link3_len>,<link4_len>
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.30 AT+PING — Ping 对端主机</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 Ping 测试网络连通性。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--6803153516555215064">AT+PING=&lt;"host"&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+PING=<" host">`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--100818023665809206">AT+PING="192.168.1.1"
+
+          +PING:10
+          OK
+
+          AT+PING="www.baidu.com"
+
+          +PING:15
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+PING=" 192.168.1.1" +PING:10 OK AT+PING="www.baidu.com"
+            +PING:15 OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.31 AT+CIPDNS — 设置 DNS 服务器</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置手动或自动 DNS 服务器。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--6242141893200556847">AT+CIPDNS?
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPDNS?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-5468140287320750347">AT+CIPDNS=&lt;enable&gt;[,&lt;"DNS IP1"&gt;,&lt;"DNS
+          IP2"&gt;,&lt;"DNS IP3"&gt;]
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPDNS=<enable>[,<" DNS IP1">,<"DNS IP2">,<"DNS IP3">
+                ]`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-4171595994039769680">AT+CIPDNS=1,"208.67.222.222","114.114.114.114","8.8.8.8"
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPDNS=1," 208.67.222.222","114.114.114.114","8.8.8.8"
+            OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>3.32 AT+CIPTCPOPT — 设置 Socket 选项</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 socket 的 SO_LINGER、TCP_NODELAY、SO_SNDTIMEO 选项。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--7247560801778956587">AT+CIPTCPOPT?
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPTCPOPT?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--2611248289476901105">
+          AT+CIPTCPOPT=[&lt;so_linger&gt;],[&lt;tcp_nodelay&gt;],[&lt;so_sndtimeo&gt;]
+          <button class="copy-btn"
+            onclick="copyText(this,`AT+CIPTCPOPT=[<so_linger>],[<tcp_nodelay>],[<so_sndtimeo>]`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-8920656442273774853">AT+CIPTCPOPT=0,1,0
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+CIPTCPOPT=0,1,0
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <h2 class="section-title" id="4. MQTT AT 命令">4. MQTT AT 命令</h2>
+  </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>4.1 AT+MQTTUSERCFG — 设置 MQTT 用户属性</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 MQTT 客户端 ID、用户名、密码、TLS 方案等。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-8380064381164945272">
+          AT+MQTTUSERCFG=&lt;LinkID&gt;,&lt;scheme&gt;,&lt;"client_id"&gt;,&lt;"username"&gt;,&lt;"password"&gt;,&lt;cert_key_ID&gt;,&lt;CA_ID&gt;,&lt;"path"&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTUSERCFG=<LinkID>,<scheme>,<" client_id">,<"username">,
+              <"password">,<cert_key_ID>,<CA_ID>,<"path">`)">📋 复制</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>scheme</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>MQTT over TCP</td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td>MQTT over WebSocket</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--4551480598668940248">AT+MQTTUSERCFG=0,1,"esp8266_client","user","pass",0,0,""
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTUSERCFG=0,1," esp8266_client","user","pass",0,0,""
+            OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>4.2 AT+MQTTCLIENTID — 设置 MQTT 客户端 ID</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 设置更长的 MQTT 客户端 ID（替代 AT+MQTTUSERCFG 中的 client_id）。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--6421278740923576556">AT+MQTTCLIENTID=&lt;LinkID&gt;,&lt;"client_id"&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTCLIENTID=<LinkID>,<" client_id">`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--4300504025601800695">AT+MQTTCLIENTID=0,"esp8266_client_001"
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTCLIENTID=0," esp8266_client_001"`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>4.3 AT+MQTTUSERNAME — 设置 MQTT 用户名</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 设置更长的 MQTT 登录用户名。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-3019039939442482534">AT+MQTTUSERNAME=&lt;LinkID&gt;,&lt;"username"&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTUSERNAME=<LinkID>,<" username">`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>4.4 AT+MQTTPASSWORD — 设置 MQTT 密码</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 设置更长的 MQTT 登录密码。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--1586362211096690200">AT+MQTTPASSWORD=&lt;LinkID&gt;,&lt;"password"&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTPASSWORD=<LinkID>,<" password">`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>4.5 AT+MQTTCONNCFG — 设置 MQTT 连接属性</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 配置 KeepAlive、Clean Session、遗嘱消息等。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--8555129206289244814">
+          AT+MQTTCONNCFG=&lt;LinkID&gt;,&lt;keepalive&gt;,&lt;disable_clean_session&gt;,&lt;"lwt_topic"&gt;,&lt;"lwt_msg"&gt;,&lt;lwt_qos&gt;,&lt;lwt_retain&gt;
+          <button class="copy-btn"
+            onclick="copyText(this,`AT+MQTTCONNCFG=<LinkID>,<keepalive>,<disable_clean_session>,<" lwt_topic">,
+            <"lwt_msg">,<lwt_qos>,<lwt_retain>`)">📋 复制
+          </button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--714416068364391792">AT+MQTTCONNCFG=0,120,0,"","",0,0
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTCONNCFG=0,120,0,"","",0,0`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>4.6 AT+MQTTCONN — 连接 MQTT Broker</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 连接到 MQTT 服务器。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--9188959526219454185">AT+MQTTCONN?
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTCONN?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--35799335824883563">
+          AT+MQTTCONN=&lt;LinkID&gt;,&lt;"host"&gt;,&lt;port&gt;,&lt;reconnect&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTCONN=<LinkID>,<" host">,<port>,<reconnect>`)">📋
+                复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-5966834643299258517">AT+MQTTCONN=0,"broker.emqx.io",1883,1
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTCONN=0," broker.emqx.io",1883,1 OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>4.7 AT+MQTTPUB — 发布 MQTT 消息（字符串）</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 发布字符串格式的 MQTT 消息。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--8788354681824839068">
+          AT+MQTTPUB=&lt;LinkID&gt;,&lt;"topic"&gt;,&lt;"data"&gt;,&lt;qos&gt;,&lt;retain&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTPUB=<LinkID>,<" topic">,<"data">,<qos>,<retain>`)">📋
+                  复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-1531697103552846973">AT+MQTTPUB=0,"/topic/test","hello mqtt",1,0
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTPUB=0," /topic/test","hello mqtt",1,0 OK`)">📋
+            复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>4.8 AT+MQTTPUBRAW — 发布 MQTT 消息（二进制）</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 发布二进制格式的 MQTT 消息。ESP8266 默认最大长度受 MQTT_BUFFER_SIZE_BYTE 宏限制（默认 512）。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--2159548493690707783">
+          AT+MQTTPUBRAW=&lt;LinkID&gt;,&lt;"topic"&gt;,&lt;length&gt;,&lt;qos&gt;,&lt;retain&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTPUBRAW=<LinkID>,<" topic">,<length>,<qos>,<retain>
+                  `)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--5117231022712871351">AT+MQTTPUBRAW=0,"/topic/bin",5,1,0
+
+          &gt; hello
+          +MQTTPUB:OK
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTPUBRAW=0," /topic/bin",5,1,0> hello
+            +MQTTPUB:OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>4.9 AT+MQTTSUB — 订阅 MQTT Topic</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 订阅一个或多个 MQTT 主题。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--5780546085065709597">AT+MQTTSUB?
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTSUB?`)">📋 复制</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-5388039114427370551">AT+MQTTSUB=&lt;LinkID&gt;,&lt;"topic"&gt;,&lt;qos&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTSUB=<LinkID>,<" topic">,<qos>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--8958767986615992581">AT+MQTTSUB=0,"/topic/test",1
+
+          OK
+
+          // 收到消息时:
+          +MQTTSUBRECV:0,"/topic/test",11,hello world
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTSUB=0," /topic/test",1 OK // 收到消息时:
+            +MQTTSUBRECV:0,"/topic/test",11,hello world`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>4.10 AT+MQTTUNSUB — 取消订阅 MQTT Topic</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 取消订阅指定的 MQTT 主题。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-1908200768738071571">AT+MQTTUNSUB=&lt;LinkID&gt;,&lt;"topic"&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTUNSUB=<LinkID>,<" topic">`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--4442945100055981523">AT+MQTTUNSUB=0,"/topic/test"
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTUNSUB=0," /topic/test" OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>4.11 AT+MQTTCLEAN — 断开 MQTT 连接</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 断开 MQTT 连接并释放资源。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--8775383853572183335">AT+MQTTCLEAN=&lt;LinkID&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTCLEAN=<LinkID>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--3604938293274239364">AT+MQTTCLEAN=0
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTCLEAN=0
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**MQTT 完整使用流程**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-2949463086337735047">AT+MQTTUSERCFG=0,1,"client_id","user","pass",0,0,""
+          AT+MQTTCONN=0,"broker.emqx.io",1883,1
+          AT+MQTTSUB=0,"/topic/test",1
+          AT+MQTTPUB=0,"/topic/test","hello",1,0
+          AT+MQTTCLEAN=0
+          <button class="copy-btn" onclick="copyText(this,`AT+MQTTUSERCFG=0,1," client_id","user","pass",0,0,""
+            AT+MQTTCONN=0,"broker.emqx.io",1883,1 AT+MQTTSUB=0,"/topic/test",1 AT+MQTTPUB=0,"/topic/test","hello",1,0
+            AT+MQTTCLEAN=0`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <h2 class="section-title" id="5. HTTP AT 命令">5. HTTP AT 命令</h2>
+  </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>5.1 AT+HTTPCLIENT — 发送 HTTP 客户端请求</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 发送 HTTP GET/POST/PUT/DELETE 等请求。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-9098518767873748118">
+          AT+HTTPCLIENT=&lt;opt&gt;,&lt;content-type&gt;,&lt;"url"&gt;,[&lt;"host"&gt;],[&lt;"path"&gt;],&lt;transport_type&gt;[,&lt;"data"&gt;][,&lt;"http_req_header"&gt;][...]
+          <button class="copy-btn" onclick="copyText(this,`AT+HTTPCLIENT=<opt>,<content-type>,<" url">,[<"host">],[
+              <"path">],<transport_type>[,<"data">][,<"http_req_header">][...]`)">📋 复制</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>opt</th>
+            <th>方法</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>HEAD</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>GET</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>POST</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>PUT</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>DELETE</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--3522490294901292357">// GET 请求
+          AT+HTTPCLIENT=2,0,"http://httpbin.org/get","httpbin.org","/get",1
+
+          +HTTPCLIENT:&lt;size&gt;,&lt;data&gt;
+          OK
+
+          // POST 请求
+          AT+HTTPCLIENT=3,0,"http://httpbin.org/post","httpbin.org","/post",1,"field1=value1&amp;field2=value2"
+
+          +HTTPCLIENT:&lt;size&gt;,&lt;data&gt;
+          OK
+          <button class="copy-btn" onclick="copyText(this,`// GET 请求
+AT+HTTPCLIENT=2,0," http://httpbin.org/get","httpbin.org","/get",1 +HTTPCLIENT:<size>,<data>
+              OK
+
+              // POST 请求
+              AT+HTTPCLIENT=3,0,"http://httpbin.org/post","httpbin.org","/post",1,"field1=value1&field2=value2"
+
+              +HTTPCLIENT:<size>,<data>
+                  OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>5.2 AT+HTTPGETSIZE — 获取 HTTP 资源大小</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 获取 HTTP URL 指向的资源文件大小。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-2920929580203754524">AT+HTTPGETSIZE=&lt;url&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+HTTPGETSIZE=<url>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--583306707419405503">AT+HTTPGETSIZE="http://www.baidu.com/img/bdlogo.gif"
+
+          +HTTPGETSIZE:12345
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+HTTPGETSIZE=" http://www.baidu.com/img/bdlogo.gif"
+            +HTTPGETSIZE:12345 OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>5.3 AT+HTTPCPOST — POST 指定长度的 HTTP 数据</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 POST 指定长度的二进制数据到 HTTP 服务器。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--4997883673377380583">
+          AT+HTTPCPOST=&lt;url&gt;,&lt;length&gt;[,&lt;http_req_header_cnt&gt;][,&lt;http_req_header&gt;..]
+          <button class="copy-btn"
+            onclick="copyText(this,`AT+HTTPCPOST=<url>,<length>[,<http_req_header_cnt>][,<http_req_header>..]`)">📋
+            复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb--8893622362978889507">AT+HTTPCPOST="http://httpbin.org/post",10
+
+          OK
+          &gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+HTTPCPOST=" http://httpbin.org/post",10 OK>`)">📋
+            复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <h2 class="section-title" id="6. Web Server AT 命令">6. Web Server AT 命令</h2>
+  </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>6.1 AT+WEBSERVER — 启用/禁用 Web Server</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 启用 Web 服务器，可通过浏览器或微信小程序进行 Wi-Fi 配网和 OTA 升级。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-5968429783605390685">
+          AT+WEBSERVER=&lt;enable&gt;,&lt;server_port&gt;,&lt;connection_timeout&gt;
+          <button class="copy-btn"
+            onclick="copyText(this,`AT+WEBSERVER=<enable>,<server_port>,<connection_timeout>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-5371688959607352914">AT+CWMODE=3
+          AT+CWSAP="ESP_AP","password",11,3,3
+          AT+CIPMUX=1
+          AT+WEBSERVER=1,80,25
+
+          OK
+
+          // 关闭
+          AT+WEBSERVER=0
+          <button class="copy-btn" onclick="copyText(this,`AT+CWMODE=3
+AT+CWSAP=" ESP_AP","password",11,3,3 AT+CIPMUX=1 AT+WEBSERVER=1,80,25 OK // 关闭 AT+WEBSERVER=0`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <h2 class="section-title" id="7. ESP8266 专用信令测试命令">7. ESP8266 专用信令测试命令</h2>
+  </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <h3>7.1 AT+FACTPLCP — 发送长/短 PLCP</h3><span class="toggle">▼</span>
+    </div>
+    <div class="card-body" style="display:none">
+      <div class="desc">📌 ESP8266 Only。配置发送长 PLCP 或短 PLCP 信号。</div>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-8574577639162541326">AT+FACTPLCP=&lt;enable&gt;,&lt;tx_with_long&gt;
+          <button class="copy-btn" onclick="copyText(this,`AT+FACTPLCP=<enable>,<tx_with_long>`)">📋 复制</button>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#555;margin:6px 0">**示例**:</p>
+      <div class="code-wrap">
+        <div class="code-label"></div>
+        <div class="code-block" id="cb-6954983748335682408">AT+FACTPLCP=0,0
+
+          OK
+          <button class="copy-btn" onclick="copyText(this,`AT+FACTPLCP=0,0
+
+OK`)">📋 复制</button>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+    </div>
+  </div>
+  <h2 class="section-title" id="8. AT 消息报告">8. AT 消息报告</h2>
+  <p style="font-size:14px;color:#555;margin:6px 0">ESP-AT 会主动上报以下系统消息：</p>
+  <table>
+    <thead>
+      <tr>
+        <th>消息</th>
+        <th>说明</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>`ready`</td>
+        <td>AT 固件准备就绪</td>
+      </tr>
+      <tr>
+        <td>`busy p...`</td>
+        <td>系统忙，请等待</td>
+      </tr>
+      <tr>
+        <td>`ERR CODE:<0x%08x>`</td>
+        <td>错误代码</td>
+      </tr>
+      <tr>
+        <td>`WIFI CONNECTED`</td>
+        <td>Wi-Fi 已连接 AP</td>
+      </tr>
+      <tr>
+        <td>`WIFI GOT IP`</td>
+        <td>已获取 IP 地址</td>
+      </tr>
+      <tr>
+        <td>`WIFI DISCONNECT`</td>
+        <td>Wi-Fi 已断开</td>
+      </tr>
+      <tr>
+        <td>`<link_id>,CONNECT`</td>
+        <td>TCP/UDP/SSL 连接已建立</td>
+      </tr>
+      <tr>
+        <td>`<link_id>,CLOSED`</td>
+        <td>连接已关闭</td>
+      </tr>
+      <tr>
+        <td>`+IPD,<len>`</td>
+        <td>收到网络数据(主动模式)</td>
+      </tr>
+      <tr>
+        <td>`+IPD,<link_id>,<len>`</td>
+        <td>收到网络数据(多连接)</td>
+      </tr>
+      <tr>
+        <td>`+MQTTCONNECTED`</td>
+        <td>MQTT 已连接 Broker</td>
+      </tr>
+      <tr>
+        <td>`+MQTTDISCONNECTED`</td>
+        <td>MQTT 已断开</td>
+      </tr>
+      <tr>
+        <td>`+MQTTSUBRECV:<LinkID>,<"topic">,<len>,<data>`</td>
+        <td>收到 MQTT 消息</td>
+      </tr>
+      <tr>
+        <td>`SEND OK`</td>
+        <td>数据发送成功</td>
+      </tr>
+      <tr>
+        <td>`SEND FAIL`</td>
+        <td>数据发送失败</td>
+      </tr>
+      <tr>
+        <td>`+QUITT`</td>
+        <td>退出透传模式</td>
+      </tr>
+      <tr>
+        <td>`>`</td>
+        <td>等待输入数据</td>
+      </tr>
+    </tbody>
+  </table>
+  <hr style="margin:16px 0;border:none;border-top:1px solid #e0e0e0">
+  </div>
+  </div>
+  <h2 class="section-title" id="附录: ESP8266 注意事项">附录: ESP8266 注意事项</h2>
+  <li style="margin-left:16px;font-size:14px">**AT 命令默认波特率**: 115200, 8, 1, None</li>
+  <li style="margin-left:16px;font-size:14px">**每条 AT 命令长度**: 不超过 256 字节</li>
+  <li style="margin-left:16px;font-size:14px">**命令以 `\r\n` (CR-LF) 结尾**</li>
+  <li style="margin-left:16px;font-size:14px">**SSL 连接**: ESP8266 只能创建一条 SSL 连接，且需要大量内存</li>
+  <p style="font-size:14px;color:#555;margin:6px 0">5. <strong>SSL 服务器</strong>: ESP8266 不支持 SSL 服务器模式</p>
+  <p style="font-size:14px;color:#555;margin:6px 0">6. <strong>Deep-sleep</strong>: ESP8266 最大约 3 小时，需 GPIO16 连接 RST</p>
+  <p style="font-size:14px;color:#555;margin:6px 0">7. <strong>UART 波特率</strong>: 支持 80 ~ 4500000</p>
+  <p style="font-size:14px;color:#555;margin:6px 0">8. <strong>PHY 模式</strong>: ESP8266 默认 802.11bg，可通过 AT+CWSTAPROTO 切换
+  </p>
+  <p style="font-size:14px;color:#555;margin:6px 0">9. <strong>RF Power</strong>: 范围 [40,82]，单位 0.25dBm，最大 20.5dBm</p>
+  <p style="font-size:14px;color:#555;margin:6px 0">10. <strong>MQTT 二进制数据</strong>: ESP8266 默认最大 512 字节（受
+    MQTT_BUFFER_SIZE_BYTE 限制）</p>
+  <p style="font-size:14px;color:#555;margin:6px 0">11. <strong>透传模式</strong>: 每次最大接收 2048 字节，最大发送 1460 字节</p>
+  <p style="font-size:14px;color:#555;margin:6px 0">12. <strong>被动接收缓冲区</strong>: 默认 5760 字节</p>
+  </div>
+  </div>
+  </div>
+
+  </div>
+
+  <script>
+    // Copy function
+    function copyText(btn, text) {
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = '✓ 已复制';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = '📋 复制';
+          btn.classList.remove('copied');
+        }, 1500);
+      }).catch(() => {
+        // Fallback
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        btn.textContent = '✓ 已复制';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = '📋 复制'; btn.classList.remove('copied'); }, 1500);
+      });
+    }
+
+    // Toggle cards
+    function toggleCard(header) {
+      const body = header.nextElementSibling;
+      const arrow = header.querySelector('.toggle');
+      if (body.style.display === 'none') {
+        body.style.display = 'block'; arrow.classList.add('open');
+      } else {
+        body.style.display = 'none'; arrow.classList.remove('open');
+      }
+    }
+
+    function expandAll(open) {
+      document.querySelectorAll('.card-body').forEach(el => { el.style.display = open ? 'block' : 'none'; });
+      document.querySelectorAll('.toggle').forEach(el => {
+        el.classList.toggle('open', open);
+      });
+    }
+
+    // Search
+    let searchTimeout;
+    document.getElementById('search').addEventListener('input', function () {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        const q = this.value.trim().toLowerCase();
+        // Clear highlights
+        document.querySelectorAll('.search-highlight').forEach(el => {
+          const p = el.parentNode; p.replaceChild(document.createTextNode(el.textContent), el);
+          p.normalize();
+        });
+        document.querySelectorAll('.card').forEach(c => { c.style.display = ''; });
+        if (!q) return;
+        document.querySelectorAll('.card').forEach(c => {
+          const text = c.textContent.toLowerCase();
+          c.style.display = text.includes(q) ? '' : 'none';
+        });
+      }, 200);
+    });
+
+    // Open first card by default
+    document.addEventListener('DOMContentLoaded', () => {
+      const first = document.querySelector('.card-body');
+      if (first) first.style.display = 'block';
+    });
+  </script>
+</body>
+
+</html>

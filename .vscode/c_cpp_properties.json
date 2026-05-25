@@ -1,0 +1,38 @@
+{
+    "configurations": [
+        {
+            "name": "IMU GD32F30X_HD",
+            "includePath": [
+                "${workspaceFolder}/IMU/**",
+                "${workspaceFolder}/cmsis-dsp/**",
+                "${workspaceFolder}/Utilities/**",
+                "${workspaceFolder}/Firmware/**"
+            ],
+            "defines": [
+                "_DEBUG",
+                "UNICODE",
+                "_UNICODE",
+                "USE_STDPERIPH_DRIVER",
+                "GD32F30X_HD",
+                "__TARGET_FPU_VFP",
+                "__CC_ARM",
+                "ARM_MATH_CM4",
+                "__ARMCC_VERSION=500601"
+
+            ],
+            "browse": {
+                "path": [
+                    "${workspaceFolder}/IMU",
+                    "${workspaceFolder}/cmsis-dsp",
+                    "${workspaceFolder}/Utilities",
+                    "${workspaceFolder}/Firmware"
+                ],
+                "limitSymbolsToIncludedHeaders": true
+            },
+            "cStandard": "c17",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "windows-msvc-x64"
+        }
+    ],
+    "version": 4
+}
