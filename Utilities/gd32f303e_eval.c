@@ -93,7 +93,7 @@ void  gd_eval_led_init (led_typedef_enum lednum)
     /* configure led GPIO port */ 
     gpio_init(GPIO_PORT[lednum], GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ,GPIO_PIN[lednum]);
 
-    GPIO_BC(GPIO_PORT[lednum]) = GPIO_PIN[lednum];
+    GPIO_BOP(GPIO_PORT[lednum]) = GPIO_PIN[lednum];   // turn off the led
 }
 
 /*!
