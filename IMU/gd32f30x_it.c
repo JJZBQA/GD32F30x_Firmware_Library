@@ -35,6 +35,7 @@ OF SUCH DAMAGE.
 #include "gd32f30x_it.h"
 #include "main.h"
 #include "systick.h"
+#include "esp01s/esp01s.h"
 #include <stdio.h>
 
 
@@ -149,4 +150,12 @@ void PendSV_Handler(void)
 void SysTick_Handler(void)
 {
     delay_decrement();
+    esp01s_tick();
+}
+
+void USART1_IRQHandler(void)
+{
+    if (usart_interrupt_flag_get(USART1, USART_INT_FLAG_RBNE) != RESET) {
+        esp01s_irq_rx((uint8_t)usart_data_receive(USART1));
+    }
 }
