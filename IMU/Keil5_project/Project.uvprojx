@@ -1728,9 +1728,14 @@
               <FilePath>..\dsp_test.c</FilePath>
             </File>
             <File>
-              <FileName>app_led.c</FileName>
+              <FileName>dsp_test.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\app_led.c</FilePath>
+              <FilePath>..\dsp_test.c</FilePath>
+            </File>
+            <File>
+              <FileName>core_debug.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\core_debug.c</FilePath>
             </File>
           </Files>
         </Group>
