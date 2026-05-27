@@ -1,0 +1,9 @@
+build/
+*.o
+*.obj
+*.elf
+*.hex
+*.bin
+*.log
+.vscode/
+Doxygen/

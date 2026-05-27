@@ -3274,8 +3274,4 @@ IMU/Keil5_project/.vscode/uv4.log.lock
 AGENTS.md
 IMU/Keil5_project/list/**
 
-# Independent submodule - BMP280 sensor library
-/Utilities/Third_Party/BMP280/
 
-# BMI323
-Utilities/Third_Party/BMI323/
