@@ -23,7 +23,7 @@ function gd32_imu_viewer()
     t_host = zeros(0, 1);    % 时间戳
     drop_count = 0;
     sample_count = 0;
-    lines = gobjects(10, 1);
+    h_ani = gobjects(10, 1);
 
     %% 创建 GUI
     fig = figure('Name', 'GD32 IMU 实时采集器', 'NumberTitle', 'off', ...
@@ -84,10 +84,10 @@ function gd32_imu_viewer()
     %% 坐标轴
     ax = axes('Position', [0.08, 0.08, 0.88, 0.75]);
     xlabel('时间 (s)'); ylabel('幅值'); grid on; hold on;
-    colors = lines(10);
+    colors = feval('lines', 10);
     labels = {'ax','ay','az','gx','gy','gz','mx','my','mz','P'};
     for i = 1:10
-        lines(i) = animatedline(ax, 'Color', colors(i,:), ...
+        h_ani(i) = animatedline(ax, 'Color', colors(i,:), ...
                                 'LineWidth', 1, 'DisplayName', labels{i});
     end
     legend('Location', 'eastoutside', 'FontSize', 8);
@@ -161,15 +161,15 @@ function gd32_imu_viewer()
             case 5, show_idx = 10;    % 压力
         end
         ax_cla();
-        colors = lines(length(show_idx));
+        colors = feval('lines', length(show_idx));
         for k = 1:length(show_idx)
             i = show_idx(k);
-            lines(i) = animatedline(ax, 'Color', colors(k,:), ...
+            h_ani(i) = animatedline(ax, 'Color', colors(k,:), ...
                                     'LineWidth', 1, 'DisplayName', labels{i});
             % 重绘已有数据
             if ~isempty(t_host)
                 for j = 1:length(t_host)
-                    addpoints(lines(i), t_host(j), buf(j,i));
+                    addpoints(h_ani(i), t_host(j), buf(j,i));
                 end
             end
         end
@@ -265,7 +265,7 @@ function gd32_imu_viewer()
 
             % 更新 animatedline
             for i = 1:10
-                addpoints(lines(i), t_now / 100, data(i));
+                addpoints(h_ani(i), t_now / 100, data(i));
             end
 
             % 自动 X 轴滚动
