@@ -34,14 +34,13 @@ classdef GD32Client < handle
                 return;
             end
             obj.tcp.writeline(cmd_str);
-            line = readline(obj.tcp);
-            line = strtrim(line);
+            line = strtrim(char(readline(obj.tcp)));
             if startsWith(line, 'OK')
                 ok = true;
-                resp = strip(line(3:end));
+                resp = strtrim(line(4:end));
             elseif startsWith(line, 'ERR')
                 ok = false;
-                resp = strip(line(4:end));
+                resp = strtrim(line(5:end));
             else
                 ok = false;
                 resp = line;
@@ -54,10 +53,9 @@ classdef GD32Client < handle
                 return;
             end
             obj.tcp.writeline(cmd_str);
-            line = readline(obj.tcp);
-            line = strtrim(line);
+            line = strtrim(char(readline(obj.tcp)));
             tokens = split(line);
-            if length(tokens) < 4 || ~strcmp(tokens{1}, 'OK') || ~strcmp(tokens{2}, 'BIN')
+            if length(tokens) < 4 || tokens{1} ~= "OK" || tokens{2} ~= "BIN"
                 ok = false; data = line;
                 return;
             end
