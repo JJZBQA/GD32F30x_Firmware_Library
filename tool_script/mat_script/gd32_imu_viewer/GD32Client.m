@@ -34,7 +34,7 @@ classdef GD32Client < handle
                 return;
             end
             obj.tcp.writeline(cmd_str);
-            line = strtrim(char(readline(obj.tcp)));
+            line = obj.read_line(5000);
             if startsWith(line, 'OK')
                 ok = true;
                 resp = strtrim(line(4:end));
@@ -53,7 +53,7 @@ classdef GD32Client < handle
                 return;
             end
             obj.tcp.writeline(cmd_str);
-            line = strtrim(char(readline(obj.tcp)));
+            line = obj.read_line();
             tokens = split(line);
             if length(tokens) < 4 || tokens{1} ~= "OK" || tokens{2} ~= "BIN"
                 ok = false; data = line;
@@ -77,6 +77,26 @@ classdef GD32Client < handle
                     data = raw;
             end
             ok = true;
+        end
+
+        function line = read_line(obj, timeout_ms)
+            if nargin < 2, timeout_ms = obj.Timeout * 1000; end
+            buf = uint8([]);
+            waited = 0;
+            step = 10;
+            while waited < timeout_ms
+                while obj.tcp.BytesAvailable > 0
+                    b = uint8(read(obj.tcp, 1));
+                    if b == 10
+                        line = strtrim(char(buf));
+                        return;
+                    end
+                    buf(end+1) = b;
+                end
+                pause(0.01);
+                waited = waited + step;
+            end
+            error('read_line timed out');
         end
 
         function delete(obj)

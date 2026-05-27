@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "cmd_imu.h"
 #include "imu.h"
 
@@ -13,7 +14,11 @@ static cmd_err_t cmd_get_imu(int argc, char **argv, cmd_io_t *io)
     memcpy(buf, hdr, hdr_len);
     memcpy(buf + hdr_len, &s, sizeof(s));
 
-    io->write(buf, hdr_len + sizeof(s));
+    uint32_t total = hdr_len + sizeof(s);
+    printf("[IMU] send %u bytes (hdr=%d + payload=%zu)\r\n", (unsigned)total, hdr_len, sizeof(s));
+
+    io->write(buf, total);
+    printf("[IMU] write done\r\n");
     return CMD_OK;
 }
 

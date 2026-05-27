@@ -23,7 +23,7 @@
 #define ESP01S_RCU_USART     RCU_USART1
 #define ESP01S_RCU_GPIO      RCU_GPIOA
 
-#define ESP01S_RX_BUF_SIZE   1024
+#define ESP01S_RX_BUF_SIZE   2048
 #define ESP01S_TX_BUF_SIZE   512
 #define ESP01S_AT_TIMEOUT    5000
 #define ESP01S_WIFI_TIMEOUT  25000
@@ -44,6 +44,7 @@ esp_err_t esp01s_tcp_server_start(void);
 esp_err_t esp01s_mdns_start(void);
 esp_err_t esp01s_send(const uint8_t *data, uint32_t len);
 int32_t  esp01s_recv(uint8_t *buf, uint32_t max_len);
+void     esp01s_recv_flush(void);
 const char* esp01s_get_ip(void);
 void     esp01s_irq_rx(uint8_t byte);
 void     esp01s_tick(void);

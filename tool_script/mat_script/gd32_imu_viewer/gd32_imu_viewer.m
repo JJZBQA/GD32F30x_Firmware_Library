@@ -105,6 +105,7 @@ function gd32_imu_viewer()
         try
             dev = GD32Client(host, port);
             dev.connect();
+            pause(0.2);
             % 验证连接
             [ok, ~] = dev.cmd('PING');
             if ~ok
@@ -200,6 +201,7 @@ function gd32_imu_viewer()
         if ~isempty(dev)
             dev.disconnect();
         end
+        uiresume(fig);
         delete(fig);
     end
 
@@ -301,4 +303,5 @@ function gd32_imu_viewer()
         xlabel('时间 (s)'); ylabel('幅值'); grid on; hold on;
     end
 
+    uiwait(fig);
 end

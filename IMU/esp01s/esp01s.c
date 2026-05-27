@@ -15,25 +15,13 @@ static volatile struct {
 static volatile uint32_t s_tick;
 static char s_ip[24] = "0.0.0.0";
 
-void esp01s_tick(void)
-{
-    s_tick++;
-}
+/* esp01s_recv() state machine variables (file-scope so we can reset them) */
+static uint8_t s_recv_state = 0;
+static uint8_t s_recv_link_id = 0;
+static uint16_t s_recv_data_len = 0;
+static uint16_t s_recv_data_cnt = 0;
 
-void esp01s_irq_rx(uint8_t byte)
-{
-    uint16_t next = (s_rx.head + 1) & BUF_MASK;
-    if (next != s_rx.tail) {
-        s_rx.buf[s_rx.head] = byte;
-        s_rx.head = next;
-    }
-}
 
-static void rx_flush(void)
-{
-    s_rx.head = 0;
-    s_rx.tail = 0;
-}
 
 static int rx_read(void)
 {
@@ -67,6 +55,46 @@ static void usart_send_str(const char *str)
     while (*str)
         usart_send_byte((uint8_t)*str++);
 }
+
+/* check if main ring buffer starts with a prefix string */
+static int rx_starts_with(const char *s)
+{
+    uint16_t idx = s_rx.tail;
+    for (const char *p = s; *p; p++) {
+        if (idx == s_rx.head) return 0;
+        if (s_rx.buf[idx] != (uint8_t)*p) return 0;
+        idx = (idx + 1) & BUF_MASK;
+    }
+    return 1;
+}
+/* check for digit 0-4 at head of ring buffer (client event start) */
+static int rx_starts_digit(void) {
+    if (rx_available() == 0) return 0;
+    uint8_t c = s_rx.buf[s_rx.tail];
+    return (c >= '0' && c <= '4');
+}
+
+static void rx_flush(void)
+{
+    s_rx.head = 0;
+    s_rx.tail = 0;
+}
+
+void esp01s_tick(void)
+{
+    s_tick++;
+}
+
+void esp01s_irq_rx(uint8_t byte)
+{
+    uint16_t next = (s_rx.head + 1) & BUF_MASK;
+    if (next != s_rx.tail) {
+        s_rx.buf[s_rx.head] = byte;
+        s_rx.head = next;
+    }
+}
+
+int32_t esp01s_recv(uint8_t *buf, uint32_t max_len);
 
 static esp_err_t at_wait_ok(uint32_t timeout_ms)
 {
@@ -113,6 +141,8 @@ static esp_err_t at_wait_prompt(uint32_t timeout_ms)
     uint32_t start = s_tick;
     while ((s_tick - start) < timeout_ms) {
         int c = rx_read();
+        if (c < 0)
+            continue;
         if (c == '>') {
             ESP_AT_DBG(">");
             return ESP_OK;
@@ -296,7 +326,6 @@ esp_err_t esp01s_send(const uint8_t *data, uint32_t len)
     if (sn < 0 || sn >= (int)sizeof(cmd))
         return ESP_ERR_SEND;
 
-    rx_flush();
     ESP_TCP_DBG("[AT] %s", cmd);
     usart_send_str(cmd);
     usart_send_str("\r\n");
@@ -313,85 +342,85 @@ esp_err_t esp01s_send(const uint8_t *data, uint32_t len)
     return ESP_OK;
 }
 
+void esp01s_recv_flush(void)
+{
+    s_recv_state = 0;
+}
+
 int32_t esp01s_recv(uint8_t *buf, uint32_t max_len)
 {
-    static uint8_t state = 0;
-    static uint8_t link_id = 0;
-    static uint16_t data_len = 0;
-    static uint16_t data_cnt = 0;
-
     while (rx_available() > 0) {
         int c = rx_peek();
         if (c < 0)
             break;
 
-        switch (state) {
+        switch (s_recv_state) {
         case 0:
             if (c == '+') {
-                state = 1;
+                s_recv_state = 1;
                 goto consume;
             }
             if (c == '0' || c == '1' || c == '2' || c == '3' || c == '4') {
-                state = 10;
+                s_recv_state = 10;
                 goto consume;
             }
             goto consume;
 
         case 1:
-            if (c == 'I') { state = 2; goto consume; }
-            state = 0; break;
+            if (c == 'I') { s_recv_state = 2; goto consume; }
+            s_recv_state = 0; break;
 
         case 2:
-            if (c == 'P') { state = 3; goto consume; }
-            state = 0; break;
+            if (c == 'P') { s_recv_state = 3; goto consume; }
+            s_recv_state = 0; break;
 
         case 3:
-            if (c == 'D') { state = 4; goto consume; }
-            state = 0; break;
+            if (c == 'D') { s_recv_state = 4; goto consume; }
+            s_recv_state = 0; break;
 
         case 4:
-            if (c == ',') { state = 5; data_len = 0; link_id = 0; goto consume; }
-            state = 0; break;
+            if (c == ',') { s_recv_state = 5; s_recv_data_len = 0; s_recv_link_id = 0; goto consume; }
+            s_recv_state = 0; break;
 
         case 5:
-            if (c >= '0' && c <= '9') { link_id = (uint8_t)(link_id * 10 + (c - '0')); goto consume; }
-            if (c == ',') { state = 6; goto consume; }
-            state = 0; break;
+            if (c >= '0' && c <= '9') { s_recv_link_id = (uint8_t)(s_recv_link_id * 10 + (c - '0')); goto consume; }
+            if (c == ',') { s_recv_state = 6; goto consume; }
+            s_recv_state = 0; break;
 
         case 6:
-            if (c >= '0' && c <= '9') { data_len = (uint16_t)(data_len * 10 + (c - '0')); goto consume; }
+            if (c >= '0' && c <= '9') { s_recv_data_len = (uint16_t)(s_recv_data_len * 10 + (c - '0')); goto consume; }
             if (c == ':') {
-                state = 7;
-                data_cnt = 0;
+                s_recv_state = 7;
+                s_recv_data_cnt = 0;
                 goto consume;
             }
-            state = 0; break;
+            s_recv_state = 0; break;
 
         case 7: {
             int32_t n = rx_read();
             if (n < 0) break;
-            if (data_cnt < max_len)
-                buf[data_cnt] = (uint8_t)n;
-            data_cnt++;
-            if (data_cnt >= data_len) {
-                state = 0;
-                ESP_TCP_INF("[TCP RX] link=%d len=%d", link_id, data_cnt);
-                return (int32_t)data_cnt;
+            if (s_recv_data_cnt < max_len)
+                buf[s_recv_data_cnt] = (uint8_t)n;
+            s_recv_data_cnt++;
+            if (s_recv_data_cnt >= s_recv_data_len) {
+                s_recv_state = 0;
+                ESP_TCP_INF("[TCP RX] link=%d len=%d", s_recv_link_id, s_recv_data_cnt);
+                return (int32_t)s_recv_data_cnt;
             }
             break;
         }
 
         case 10:
-            if (c == ',') { state = 11; goto consume; }
-            state = 0; break;
+            if (c == ',') { s_recv_state = 11; goto consume; }
+            s_recv_state = 0; break;
 
         case 11:
-            if (c == 'C') { state = 12; goto consume; }
-            state = 0; break;
+            if (c == 'C') { s_recv_state = 12; goto consume; }
+            s_recv_state = 0; break;
 
         case 12:
-            if (c == 'O' || c == 'L') { state = 13; goto consume; }
-            state = 0; break;
+            if (c == 'O' || c == 'L') { s_recv_state = 13; goto consume; }
+            s_recv_state = 0; break;
 
         case 13: {
             char tag[12];
@@ -403,15 +432,15 @@ int32_t esp01s_recv(uint8_t *buf, uint32_t max_len)
             }
             tag[nr] = '\0';
             if (strcmp(tag, "NNECT") == 0)
-                ESP_TCP_INF("[ESP] Client %d connected", link_id);
+                ESP_TCP_INF("[ESP] Client %d connected", s_recv_link_id);
             else if (strcmp(tag, "OSED") == 0)
-                ESP_TCP_INF("[ESP] Client %d disconnected", link_id);
-            state = 0;
+                ESP_TCP_INF("[ESP] Client %d disconnected", s_recv_link_id);
+            s_recv_state = 0;
             break;
         }
 
         default:
-            state = 0;
+            s_recv_state = 0;
             break;
         }
         continue;

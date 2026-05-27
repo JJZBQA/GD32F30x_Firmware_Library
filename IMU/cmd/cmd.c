@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "cmd.h"
 #include "cmd_sys.h"
 #include "cmd_led.h"
@@ -28,6 +29,8 @@ static void cmd_exec(char *line, cmd_io_t *io)
     int argc = 0;
     char *p = line;
 
+    printf("[CMD] recv: \"%s\"\r\n", line);
+
     while (*p && argc < CMD_MAX_ARGS)
     {
         while (*p == ' ')
@@ -54,16 +57,26 @@ static void cmd_exec(char *line, cmd_io_t *io)
                 char buf[32];
                 int n = snprintf(buf, sizeof(buf), "ERR %d\r\n", (int)err);
                 io->write((const uint8_t *)buf, n);
+                printf("[CMD] %s -> ERR %d\r\n", argv[0], (int)err);
+            } else {
+                printf("[CMD] %s -> OK\r\n", argv[0]);
             }
             return;
         }
     }
 
     io->write((const uint8_t *)"ERR 1 unknown command\r\n", 23);
+    printf("[CMD] unknown: \"%s\"\r\n", argv[0]);
 }
 
 void cmd_dispatch(const char *data, uint32_t len, cmd_io_t *io)
 {
+    /* hex dump first 32 bytes */
+    printf("[RX] len=%u hex:", (unsigned)len);
+    for (uint32_t i = 0; i < len && i < 32; i++)
+        printf(" %02x", (uint8_t)data[i]);
+    printf("\r\n");
+
     for (uint32_t i = 0; i < len; i++)
     {
         char c = data[i];
