@@ -1,5 +1,7 @@
 #include "esp01s.h"
 #include "systick.h"
+#define ESP_DBG_LVL  5
+#include "esp01s_dbg.h"
 
 #define BUF_SIZE  ESP01S_RX_BUF_SIZE
 #define BUF_MASK  (BUF_SIZE - 1)
@@ -81,7 +83,7 @@ static esp_err_t at_wait_ok(uint32_t timeout_ms)
 
         if (c == '\n' || si >= sizeof(sbuf) - 1) {
             sbuf[si] = '\0';
-            printf("%s", sbuf);
+            ESP_AT_DBG("%s", sbuf);
 
             char *p = sbuf;
             while (*p == '\r' || *p == '\n')
@@ -112,7 +114,7 @@ static esp_err_t at_wait_prompt(uint32_t timeout_ms)
     while ((s_tick - start) < timeout_ms) {
         int c = rx_read();
         if (c == '>') {
-            printf(">\r\n");
+            ESP_AT_DBG(">");
             return ESP_OK;
         }
     }
@@ -122,7 +124,7 @@ static esp_err_t at_wait_prompt(uint32_t timeout_ms)
 static esp_err_t at_cmd(const char *cmd, uint32_t timeout_ms)
 {
     rx_flush();
-    printf("[AT] %s\r\n", cmd);
+    ESP_AT_DBG("[AT] %s", cmd);
     usart_send_str(cmd);
     usart_send_str("\r\n");
     return at_wait_ok(timeout_ms);
@@ -188,7 +190,7 @@ static void esp_drain(uint32_t ms)
 
 esp_err_t esp01s_init(void)
 {
-    printf("[ESP01s] Init...\r\n");
+    ESP_INIT_INF("[ESP01s] Init...");
 
     esp_gpio_init();
     esp_usart_init();
@@ -196,7 +198,7 @@ esp_err_t esp01s_init(void)
 
     esp_reset();
 
-    printf("[ESP01s] Hardware ready\r\n");
+    ESP_INIT_INF("[ESP01s] Hardware ready");
     return ESP_OK;
 }
 
@@ -204,28 +206,28 @@ esp_err_t esp01s_wifi_connect(void)
 {
     int retry = 0;
 
-    printf("[ESP01s] AT handshake...\r\n");
+    ESP_AT_INF("[ESP01s] AT handshake...");
     for (retry = 0; retry < 3; retry++) {
         if (at_cmd("AT", 2000) == ESP_OK)
             break;
-        printf("[ESP01s] Retry %d...\r\n", retry + 1);
+        ESP_AT_WRN("[ESP01s] Retry %d...", retry + 1);
     }
     if (retry >= 3)
         return ESP_ERR_AT;
 
     at_cmd("ATE0", 1000);
 
-    printf("[ESP01s] Setting Station mode...\r\n");
+    ESP_WIFI_INF("[ESP01s] Setting Station mode...");
     if (at_cmd("AT+CWMODE=1", 2000) != ESP_OK)
         return ESP_ERR_AT;
 
-    printf("[ESP01s] Connecting to \"%s\"...\r\n", ESP01S_SSID);
+    ESP_WIFI_INF("[ESP01s] Connecting to \"%s\"...", ESP01S_SSID);
     char cmd[96];
     snprintf(cmd, sizeof(cmd), "AT+CWJAP=\"%s\",\"%s\"", ESP01S_SSID, ESP01S_PWD);
     if (at_cmd(cmd, ESP01S_WIFI_TIMEOUT) != ESP_OK)
         return ESP_ERR_WIFI;
 
-    printf("[ESP01s] Getting IP...\r\n");
+    ESP_WIFI_INF("[ESP01s] Getting IP...");
     rx_flush();
     usart_send_str("AT+CIFSR\r\n");
     uint32_t start = s_tick;
@@ -236,12 +238,10 @@ esp_err_t esp01s_wifi_connect(void)
         int c = rx_read();
         if (c >= 0) {
             resp[si++] = (char)c;
-            printf("%c", (char)c);
             if (c == '\n' && si >= 3 && resp[si - 3] == 'K')
                 break;
         }
     }
-    printf("\r\n");
 
     char *ip = strstr(resp, "STAIP,");
     if (ip) {
@@ -253,17 +253,17 @@ esp_err_t esp01s_wifi_connect(void)
         }
     }
 
-    printf("[ESP01s] IP: %s\r\n", s_ip);
+    ESP_WIFI_USR("[ESP01s] IP: %s", s_ip);
     return ESP_OK;
 }
 
 esp_err_t esp01s_tcp_server_start(void)
 {
-    printf("[ESP01s] Enable multi-connect...\r\n");
+    ESP_TCP_INF("[ESP01s] Enable multi-connect...");
     if (at_cmd("AT+CIPMUX=1", 2000) != ESP_OK)
         return ESP_ERR_TCP;
 
-    printf("[ESP01s] Starting TCP Server on port %d...\r\n", ESP01S_PORT);
+    ESP_TCP_INF("[ESP01s] Starting TCP Server on port %d...", ESP01S_PORT);
     char cmd[48];
     snprintf(cmd, sizeof(cmd), "AT+CIPSERVER=1,%d", ESP01S_PORT);
     if (at_cmd(cmd, 3000) != ESP_OK)
@@ -271,20 +271,20 @@ esp_err_t esp01s_tcp_server_start(void)
 
     at_cmd("AT+CIPTCPOPT=0,1,0", 1000);
 
-    printf("[ESP01s] TCP Server ready\r\n");
+    ESP_TCP_INF("[ESP01s] TCP Server ready");
     return ESP_OK;
 }
 
 esp_err_t esp01s_mdns_start(void)
 {
-    printf("[ESP01s] Starting mDNS...\r\n");
+    ESP_AT_INF("[ESP01s] Starting mDNS...");
     char cmd[80];
     snprintf(cmd, sizeof(cmd), "AT+MDNS=1,\"%s\",\"_tcp\",%d", ESP01S_HOSTNAME, ESP01S_PORT);
     esp_err_t ret = at_cmd(cmd, 3000);
     if (ret == ESP_OK) {
-        printf("[ESP01s] mDNS: %s.local\r\n", ESP01S_HOSTNAME);
+        ESP_AT_INF("[ESP01s] mDNS: %s.local", ESP01S_HOSTNAME);
     } else {
-        printf("[ESP01s] mDNS not supported or failed, using IP only\r\n");
+        ESP_AT_WRN("[ESP01s] mDNS not supported or failed, using IP only");
     }
     return ret;
 }
@@ -297,7 +297,7 @@ esp_err_t esp01s_send(const uint8_t *data, uint32_t len)
         return ESP_ERR_SEND;
 
     rx_flush();
-    printf("[AT] %s\r\n", cmd);
+    ESP_TCP_DBG("[AT] %s", cmd);
     usart_send_str(cmd);
     usart_send_str("\r\n");
 
@@ -375,7 +375,7 @@ int32_t esp01s_recv(uint8_t *buf, uint32_t max_len)
             data_cnt++;
             if (data_cnt >= data_len) {
                 state = 0;
-                printf("[TCP RX] link=%d len=%d\r\n", link_id, data_cnt);
+                ESP_TCP_INF("[TCP RX] link=%d len=%d", link_id, data_cnt);
                 return (int32_t)data_cnt;
             }
             break;
@@ -403,9 +403,9 @@ int32_t esp01s_recv(uint8_t *buf, uint32_t max_len)
             }
             tag[nr] = '\0';
             if (strcmp(tag, "NNECT") == 0)
-                printf("[ESP] Client %d connected\r\n", link_id);
+                ESP_TCP_INF("[ESP] Client %d connected", link_id);
             else if (strcmp(tag, "OSED") == 0)
-                printf("[ESP] Client %d disconnected\r\n", link_id);
+                ESP_TCP_INF("[ESP] Client %d disconnected", link_id);
             state = 0;
             break;
         }
