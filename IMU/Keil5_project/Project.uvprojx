@@ -410,6 +410,36 @@
               <FileType>1</FileType>
               <FilePath>..\esp01s\esp01s.c</FilePath>
             </File>
+            <File>
+              <FileName>core_debug.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\core_debug.c</FilePath>
+            </File>
+            <File>
+              <FileName>cmd.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\cmd\cmd.c</FilePath>
+            </File>
+            <File>
+              <FileName>cmd_sys.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\cmd\cmd_sys.c</FilePath>
+            </File>
+            <File>
+              <FileName>cmd_led.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\cmd\cmd_led.c</FilePath>
+            </File>
+            <File>
+              <FileName>cmd_imu.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\cmd\cmd_imu.c</FilePath>
+            </File>
+            <File>
+              <FileName>imu_sim.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\imu_sim.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -1075,6 +1105,36 @@
               <FileType>1</FileType>
               <FilePath>..\esp01s\esp01s.c</FilePath>
             </File>
+            <File>
+              <FileName>core_debug.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\core_debug.c</FilePath>
+            </File>
+            <File>
+              <FileName>cmd.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\cmd\cmd.c</FilePath>
+            </File>
+            <File>
+              <FileName>cmd_sys.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\cmd\cmd_sys.c</FilePath>
+            </File>
+            <File>
+              <FileName>cmd_led.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\cmd\cmd_led.c</FilePath>
+            </File>
+            <File>
+              <FileName>cmd_imu.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\cmd\cmd_imu.c</FilePath>
+            </File>
+            <File>
+              <FileName>imu_sim.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\imu_sim.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -1738,9 +1798,9 @@
               <FilePath>..\dsp_test.c</FilePath>
             </File>
             <File>
-              <FileName>dsp_test.c</FileName>
+              <FileName>esp01s.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\dsp_test.c</FilePath>
+              <FilePath>..\esp01s\esp01s.c</FilePath>
             </File>
             <File>
               <FileName>core_debug.c</FileName>
@@ -1748,9 +1808,29 @@
               <FilePath>..\core_debug.c</FilePath>
             </File>
             <File>
-              <FileName>esp01s.c</FileName>
+              <FileName>cmd.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\esp01s\esp01s.c</FilePath>
+              <FilePath>..\cmd\cmd.c</FilePath>
+            </File>
+            <File>
+              <FileName>cmd_sys.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\cmd\cmd_sys.c</FilePath>
+            </File>
+            <File>
+              <FileName>cmd_led.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\cmd\cmd_led.c</FilePath>
+            </File>
+            <File>
+              <FileName>cmd_imu.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\cmd\cmd_imu.c</FilePath>
+            </File>
+            <File>
+              <FileName>imu_sim.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\imu_sim.c</FilePath>
             </File>
           </Files>
         </Group>

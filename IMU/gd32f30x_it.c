@@ -151,6 +151,7 @@ void SysTick_Handler(void)
 {
     delay_decrement();
     esp01s_tick();
+    g_sys_tick_ms++;
 }
 
 void USART1_IRQHandler(void)

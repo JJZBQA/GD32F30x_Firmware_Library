@@ -36,6 +36,7 @@ OF SUCH DAMAGE.
 #include "systick.h"
 
 volatile static uint32_t delay;
+volatile uint32_t g_sys_tick_ms = 0;
 
 /*!
     \brief      configure systick
@@ -80,4 +81,15 @@ void delay_decrement(void)
     if (0U != delay){
         delay--;
     }
+}
+
+/*!
+    \brief      get system tick in milliseconds
+    \param[in]  none
+    \param[out] none
+    \retval     system tick count
+*/
+uint32_t systick_get_ms(void)
+{
+    return g_sys_tick_ms;
 }

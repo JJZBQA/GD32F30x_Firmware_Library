@@ -10,6 +10,12 @@
 #include "core_debug.h"
 #include "gd32f303CB_eval.h"
 #include "esp01s/esp01s.h"
+#include "cmd/cmd.h"
+
+static void io_write(const uint8_t *data, uint32_t len)
+{
+    esp01s_send(data, len);
+}
 
 int main(void)
 {
@@ -20,7 +26,7 @@ int main(void)
 
     delay_1ms(500);
 
-    printf("\r\n=== ESP01s AT Driver Test ===\r\n");
+    printf("\r\n=== GD32 Command Slave ===\r\n");
 
     if (esp01s_init() != ESP_OK)
     {
@@ -48,7 +54,10 @@ int main(void)
 
     esp01s_mdns_start();
 
-    printf("\r\nWaiting for TCP client...\r\n");
+    printf("[OK] Ready at %s:%d\r\n", esp01s_get_ip(), ESP01S_PORT);
+
+    cmd_io_t io;
+    io.write = io_write;
 
     while (1)
     {
@@ -56,8 +65,7 @@ int main(void)
         int32_t len = esp01s_recv(buf, sizeof(buf));
         if (len > 0)
         {
-            printf("[TCP DATA] len=%d: %.*s\r\n", len, (int)len, buf);
-            esp01s_send(buf, (uint32_t)len);
+            cmd_dispatch((const char *)buf, (uint32_t)len, &io);
         }
     }
 }
