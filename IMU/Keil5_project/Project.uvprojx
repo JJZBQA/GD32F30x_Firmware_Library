@@ -341,7 +341,7 @@
               <MiscControls></MiscControls>
               <Define>USE_STDPERIPH_DRIVER,GD32F30X_CL</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\Firmware\CMSIS;..\..\Firmware\CMSIS\GD\GD32F30x\Include;..\..\Firmware\GD32F30x_standard_peripheral\Include;..\..\Utilities;..\;..\..\IMU\App;..\..\IMU\Driver;..\..\IMU\Lib;..\..\IMU\Config;..\..\IMU\esp01s;..\..\Utilities\Third_Party\BMI323\Source</IncludePath>
+              <IncludePath>..\..\Firmware\CMSIS;..\..\Firmware\CMSIS\GD\GD32F30x\Include;..\..\Firmware\GD32F30x_standard_peripheral\Include;..\..\Utilities;..\;..\..\IMU\App;..\..\IMU\Driver;..\..\IMU\Lib;..\..\IMU\Config;..\..\IMU\esp01s;..\..\Utilities\Third_Party\BMP280;..\..\Utilities\Third_Party\BMI323\Source</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -436,9 +436,29 @@
               <FilePath>..\cmd\cmd_imu.c</FilePath>
             </File>
             <File>
-              <FileName>imu_sim.c</FileName>
+              <FileName>app_led.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\Lib\imu_sim.c</FilePath>
+              <FilePath>..\App\app_led.c</FilePath>
+            </File>
+            <File>
+              <FileName>bmp280_hal.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Driver\bmp280_hal.c</FilePath>
+            </File>
+            <File>
+              <FileType>1</FileType>
+              <FileName>hw_i2c.c</FileName>
+              <FilePath>..\Driver\hw_i2c.c</FilePath>
+            </File>
+            <File>
+              <FileType>1</FileType>
+              <FileName>altitude.c</FileName>
+              <FilePath>..\Lib\altitude.c</FilePath>
+            </File>
+            <File>
+              <FileName>bmp280.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\Utilities\Third_Party\BMP280\bmp280.c</FilePath>
             </File>
             <File>
               <FileName>bmi323_hal.c</FileName>
@@ -1056,7 +1076,7 @@
               <MiscControls></MiscControls>
               <Define>USE_STDPERIPH_DRIVER,GD32F30X_XD</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\Firmware\CMSIS;..\..\Firmware\CMSIS\GD\GD32F30x\Include;..\..\Firmware\GD32F30x_standard_peripheral\Include;..\..\Utilities;..\;..\..\IMU\App;..\..\IMU\Driver;..\..\IMU\Lib;..\..\IMU\Config;..\..\IMU\esp01s;..\..\Utilities\Third_Party\BMI323\Source</IncludePath>
+              <IncludePath>..\..\Firmware\CMSIS;..\..\Firmware\CMSIS\GD\GD32F30x\Include;..\..\Firmware\GD32F30x_standard_peripheral\Include;..\..\Utilities;..\;..\..\IMU\App;..\..\IMU\Driver;..\..\IMU\Lib;..\..\IMU\Config;..\..\IMU\esp01s;..\..\Utilities\Third_Party\BMP280;..\..\Utilities\Third_Party\BMI323\Source</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -1151,9 +1171,29 @@
               <FilePath>..\cmd\cmd_imu.c</FilePath>
             </File>
             <File>
-              <FileName>imu_sim.c</FileName>
+              <FileName>app_led.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\Lib\imu_sim.c</FilePath>
+              <FilePath>..\App\app_led.c</FilePath>
+            </File>
+            <File>
+              <FileName>bmp280_hal.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Driver\bmp280_hal.c</FilePath>
+            </File>
+            <File>
+              <FileType>1</FileType>
+              <FileName>hw_i2c.c</FileName>
+              <FilePath>..\Driver\hw_i2c.c</FilePath>
+            </File>
+            <File>
+              <FileType>1</FileType>
+              <FileName>altitude.c</FileName>
+              <FilePath>..\Lib\altitude.c</FilePath>
+            </File>
+            <File>
+              <FileName>bmp280.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\Utilities\Third_Party\BMP280\bmp280.c</FilePath>
             </File>
             <File>
               <FileName>bmi323_hal.c</FileName>
@@ -1868,9 +1908,14 @@
               <FilePath>..\cmd\cmd_imu.c</FilePath>
             </File>
             <File>
-              <FileName>imu_sim.c</FileName>
+              <FileName>app_led.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\Lib\imu_sim.c</FilePath>
+              <FilePath>..\App\app_led.c</FilePath>
+            </File>
+            <File>
+              <FileName>bmp280_hal.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Driver\bmp280_hal.c</FilePath>
             </File>
             <File>
               <FileType>1</FileType>

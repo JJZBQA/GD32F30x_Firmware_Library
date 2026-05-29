@@ -35,6 +35,7 @@ OF SUCH DAMAGE.
 #include "gd32f30x_it.h"
 #include "main.h"
 #include "systick.h"
+#include "cmd/cmd.h"
 #include "esp01s/esp01s.h"
 #include <stdio.h>
 

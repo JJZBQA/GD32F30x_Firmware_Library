@@ -1,153 +1,108 @@
 #include "gd32f30x.h"
 #include "systick.h"
 #include "gd32f303CB_eval.h"
-#include "bmi323.h"
-#include "bmi323_hal.h"
+#include "cmd/cmd.h"
+#include "cmd/cmd_imu.h"
 #include "core_debug.h"
+#include "app_led.h"
 #include <stdio.h>
-#include <math.h>
 
-#define SAMPLE_LIMIT 500
+/* ------------------------------------------------------------------ */
+/*  Ring buffer for UART RX (ISR → main loop)                        */
+/* ------------------------------------------------------------------ */
+#define RX_BUF_SIZE  256
+static volatile uint8_t rx_buf[RX_BUF_SIZE];
+static volatile uint16_t rx_wr = 0, rx_rd = 0;
 
-static float lsb_to_g(int16_t val, float g_range, uint8_t bit_width)
+static void rx_put(uint8_t c)
 {
-    float half_scale = (float)(1UL << (bit_width - 1));
-    return (val * g_range) / half_scale;
-}
-
-static float lsb_to_dps(int16_t val, float dps, uint8_t bit_width)
-{
-    float half_scale = (float)(1UL << (bit_width - 1));
-    return (dps / half_scale) * val;
-}
-
-static int8_t set_accel_gyro_config(struct bmi3_dev *dev)
-{
-    int8_t rslt;
-    struct bmi3_sens_config config[2];
-    struct bmi3_map_int map_int = {0};
-
-    config[0].type = BMI323_ACCEL;
-    config[1].type = BMI323_GYRO;
-
-    rslt = bmi323_get_sensor_config(config, 2, dev);
-    bmi3_error_codes_print_result("bmi323_get_sensor_config", rslt);
-
-    if (rslt == BMI323_OK)
-    {
-        map_int.acc_drdy_int = BMI3_INT1;
-        map_int.gyr_drdy_int = BMI3_INT1;
-        map_int.temp_drdy_int = BMI3_INT1;
-
-        rslt = bmi323_map_interrupt(map_int, dev);
-        bmi3_error_codes_print_result("bmi323_map_interrupt", rslt);
-
-        if (rslt == BMI323_OK)
-        {
-            config[0].cfg.acc.odr = BMI3_ACC_ODR_100HZ;
-            config[0].cfg.acc.range = BMI3_ACC_RANGE_2G;
-            config[0].cfg.acc.bwp = BMI3_ACC_BW_ODR_QUARTER;
-            config[0].cfg.acc.avg_num = BMI3_ACC_AVG1;
-            config[0].cfg.acc.acc_mode = BMI3_ACC_MODE_NORMAL;
-
-            config[1].cfg.gyr.odr = BMI3_GYR_ODR_100HZ;
-            config[1].cfg.gyr.range = BMI3_GYR_RANGE_2000DPS;
-            config[1].cfg.gyr.bwp = BMI3_GYR_BW_ODR_HALF;
-            config[1].cfg.gyr.gyr_mode = BMI3_GYR_MODE_NORMAL;
-            config[1].cfg.gyr.avg_num = BMI3_GYR_AVG1;
-
-            rslt = bmi323_set_sensor_config(config, 2, dev);
-            bmi3_error_codes_print_result("bmi323_set_sensor_config", rslt);
-        }
+    uint16_t next = (rx_wr + 1) % RX_BUF_SIZE;
+    if (next != rx_rd) {
+        rx_buf[rx_wr] = c;
+        rx_wr = next;
     }
-
-    return rslt;
 }
 
+static uint8_t rx_get(uint8_t *c)
+{
+    if (rx_rd == rx_wr) return 0;
+    *c = rx_buf[rx_rd];
+    rx_rd = (rx_rd + 1) % RX_BUF_SIZE;
+    return 1;
+}
+
+/* ------------------------------------------------------------------ */
+/*  cmd_io_t: write to USART0                                         */
+/* ------------------------------------------------------------------ */
+static void uart_write(const uint8_t *data, uint32_t len)
+{
+    for (uint32_t i = 0; i < len; i++) {
+        usart_data_transmit(EVAL_COM0, data[i]);
+        while (RESET == usart_flag_get(EVAL_COM0, USART_FLAG_TBE));
+    }
+}
+
+static cmd_io_t io = { .write = uart_write };
+
+/* ------------------------------------------------------------------ */
+/*  USART0 IRQ — push byte to ring buffer                             */
+/* ------------------------------------------------------------------ */
+void USART0_IRQHandler(void)
+{
+    if (usart_interrupt_flag_get(EVAL_COM0, USART_INT_FLAG_RBNE) != RESET) {
+        rx_put((uint8_t)usart_data_receive(EVAL_COM0));
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Main                                                              */
+/* ------------------------------------------------------------------ */
 int main(void)
 {
-    struct bmi3_dev dev = {0};
-    int8_t rslt;
-    struct bmi3_sensor_data sensor_data[3] = {0};
-    uint16_t int_status = 0;
-    float acc_x, acc_y, acc_z;
-    float gyr_x, gyr_y, gyr_z;
-    float temperature_value;
-    uint16_t count = 0;
-
     systick_config();
     dwt_init();
     gd_eval_com_init(EVAL_COM0);
 
+    /* enable USART0 RX interrupt */
+    usart_interrupt_enable(EVAL_COM0, USART_INT_RBNE);
+    nvic_irq_enable(USART0_IRQn, 0, 0);
+
+    led_init();
+
     printf("\r\n========================================\r\n");
-    printf("  BMI323 IMU Demo (SPI0)\r\n");
-    printf("  SCK=PA5  MISO=PA6  MOSI=PA7  CS=PA4\r\n");
+    printf("  BMI323 + BMP280 IMU Test\r\n");
+    printf("  SPI0: PA4-CS PA5-SCK PA6-MISO PA7-MOSI\r\n");
+    printf("  I2C0: PB6-SCL PB7-SDA\r\n");
+    printf("  UART: PA9-TX PA10-RX @115200\r\n");
+    printf("  Type HELP for commands\r\n");
     printf("========================================\r\n\r\n");
 
-    rslt = bmi3_interface_init(&dev, BMI3_SPI_INTF);
-    bmi3_error_codes_print_result("bmi3_interface_init", rslt);
+    imu_hal_init();
+    bmp_hal_init();
+    led_off();
 
-    rslt = bmi323_init(&dev);
-    bmi3_error_codes_print_result("bmi323_init", rslt);
+    printf("\r\nReady.\r\n> ");
 
-    if (rslt == BMI323_OK)
-    {
-        printf("BMI323 found! chip_id=0x%02X\r\n", dev.chip_id);
+    uint32_t last_led_ms = 0;
 
-        rslt = set_accel_gyro_config(&dev);
+    while (1) {
+        /* drain ring buffer into command dispatcher */
+        uint8_t c;
+        while (rx_get(&c)) {
+            char buf[1] = { (char)c };
+            cmd_dispatch(buf, 1, &io);
+        }
 
-        if (rslt == BMI323_OK)
-        {
-            sensor_data[0].type = BMI323_ACCEL;
-            sensor_data[1].type = BMI323_GYRO;
-            sensor_data[2].type = BMI323_TEMP;
+        /* STREAM polling */
+        stream_poll();
 
-            printf("\r\nIdx,  AccX(g),  AccY(g),  AccZ(g),  GyrX(dps), GyrY(dps), GyrZ(dps),  Temp(C)\r\n");
-            printf("----,--------,--------,--------,---------,---------,---------,--------\r\n");
-
-            while (count < SAMPLE_LIMIT)
-            {
-                rslt = bmi323_get_int1_status(&int_status, &dev);
-                if (rslt != BMI323_OK)
-                    continue;
-
-                if ((int_status & BMI3_INT_STATUS_ACC_DRDY) &&
-                    (int_status & BMI3_INT_STATUS_GYR_DRDY) &&
-                    (int_status & BMI3_INT_STATUS_TEMP_DRDY))
-                {
-                    rslt = bmi323_get_sensor_data(sensor_data, 3, &dev);
-                    bmi3_error_codes_print_result("bmi323_get_sensor_data", rslt);
-
-                    if (rslt != BMI323_OK)
-                        continue;
-
-                    acc_x = lsb_to_g(sensor_data[0].sens_data.acc.x, 2.0f, dev.resolution);
-                    acc_y = lsb_to_g(sensor_data[0].sens_data.acc.y, 2.0f, dev.resolution);
-                    acc_z = lsb_to_g(sensor_data[0].sens_data.acc.z, 2.0f, dev.resolution);
-
-                    gyr_x = lsb_to_dps(sensor_data[1].sens_data.gyr.x, 2000.0f, 16);
-                    gyr_y = lsb_to_dps(sensor_data[1].sens_data.gyr.y, 2000.0f, 16);
-                    gyr_z = lsb_to_dps(sensor_data[1].sens_data.gyr.z, 2000.0f, 16);
-
-                    temperature_value = ((float)((int16_t)sensor_data[2].sens_data.temp.temp_data) / 512.0f) + 23.0f;
-
-                    printf("%4u, %7.3f, %7.3f, %7.3f, %8.2f, %8.2f, %8.2f, %7.2f\r\n",
-                           count, acc_x, acc_y, acc_z, gyr_x, gyr_y, gyr_z, temperature_value);
-
-                    count++;
-                }
+        /* LED heartbeat (blink every 1s in idle) */
+        if (!g_stream.active) {
+            uint32_t now = systick_get_ms();
+            if (now - last_led_ms > 1000) {
+                last_led_ms = now;
+                led_off();
             }
-
-            printf("\r\nDemo complete (%u samples)\r\n", SAMPLE_LIMIT);
         }
     }
-    else
-    {
-        printf("BMI323 init failed (check wiring)\r\n");
-    }
-
-    bmi3_coines_deinit();
-
-    while (1)
-        ;
 }

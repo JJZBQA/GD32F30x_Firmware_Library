@@ -113,3 +113,22 @@ void bmi3_error_codes_print_result(const char api_name[], int8_t rslt)
 void bmi3_coines_deinit(void)
 {
 }
+
+int8_t bmi3_read_all(struct bmi3_dev *dev, bmi3_raw_data_t *out)
+{
+    uint8_t buf[BMI3_BURST_LEN + 2];
+    uint8_t dummy = dev->dummy_byte;
+    uint8_t reg_addr = BMI3_REG_ACC_DATA_X | BMI3_SPI_RD_MASK;
+    int8_t rslt = dev->read(reg_addr, buf, BMI3_BURST_LEN + dummy, dev->intf_ptr);
+    if (rslt != BMI3_INTF_RET_SUCCESS) {
+        return rslt;
+    }
+    out->acc_x = (int16_t)(buf[0 + dummy] | (uint16_t)buf[1 + dummy] << 8);
+    out->acc_y = (int16_t)(buf[2 + dummy] | (uint16_t)buf[3 + dummy] << 8);
+    out->acc_z = (int16_t)(buf[4 + dummy] | (uint16_t)buf[5 + dummy] << 8);
+    out->gyr_x = (int16_t)(buf[6 + dummy] | (uint16_t)buf[7 + dummy] << 8);
+    out->gyr_y = (int16_t)(buf[8 + dummy] | (uint16_t)buf[9 + dummy] << 8);
+    out->gyr_z = (int16_t)(buf[10 + dummy] | (uint16_t)buf[11 + dummy] << 8);
+    out->temp  = (int16_t)(buf[12 + dummy] | (uint16_t)buf[13 + dummy] << 8);
+    return BMI3_OK;
+}

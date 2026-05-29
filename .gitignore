@@ -3275,3 +3275,6 @@ AGENTS.md
 IMU/Keil5_project/list/**
 
 
+
+__pycache__/
+*.pyc

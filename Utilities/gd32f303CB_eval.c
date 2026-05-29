@@ -190,7 +190,7 @@ void gd_eval_com_init(uint32_t com)
 
     /* USART configure */
     usart_deinit(com);
-    usart_baudrate_set(com, 115200U);
+    usart_baudrate_set(com, 921600U);
     usart_receive_config(com, USART_RECEIVE_ENABLE);
     usart_transmit_config(com, USART_TRANSMIT_ENABLE);
     usart_enable(com);

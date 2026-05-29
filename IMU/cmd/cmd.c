@@ -3,6 +3,7 @@
 #include "cmd_sys.h"
 #include "cmd_led.h"
 #include "cmd_imu.h"
+#include "core_debug.h"
 
 #define CMD_LINE_BUF 256
 #define CMD_MAX_ARGS 16
@@ -14,13 +15,16 @@ static struct
 } line_buf;
 
 const cmd_entry_t cmd_table[] = {
-    {"PING", "Heartbeat", cmd_ping},
-    {"HELP", "List all commands", cmd_help},
-    {"STATUS", "System info", cmd_status},
-    {"ECHO", "Echo <text>", cmd_echo},
-    {"RESET", "Software reset MCU", cmd_reset},
-    {"LED", "LED ON|OFF|BREATH <ms>", cmd_led},
-    {"GET", "GET IMU", cmd_get},
+    {"PING",   "Heartbeat",             cmd_ping},
+    {"HELP",   "List all commands",     cmd_help},
+    {"STATUS", "System info",           cmd_status},
+    {"ECHO",   "Echo <text>",           cmd_echo},
+    {"RESET",  "Software reset MCU",    cmd_reset},
+    {"LED",    "LED ON|OFF",            cmd_led},
+    {"IMU",    "IMU ID|ACC|GYRO|ALL",   cmd_imu},
+    {"BMP",    "BMP [CAL]",             cmd_bmp},
+    {"STREAM", "STREAM <hz>",           cmd_stream},
+    {"STOP",   "Stop streaming",        cmd_stop},
     {NULL, NULL, NULL}};
 
 static void cmd_exec(char *line, cmd_io_t *io)
@@ -71,12 +75,6 @@ static void cmd_exec(char *line, cmd_io_t *io)
 
 void cmd_dispatch(const char *data, uint32_t len, cmd_io_t *io)
 {
-    /* hex dump first 32 bytes */
-    printf("[RX] len=%u hex:", (unsigned)len);
-    for (uint32_t i = 0; i < len && i < 32; i++)
-        printf(" %02x", (uint8_t)data[i]);
-    printf("\r\n");
-
     for (uint32_t i = 0; i < len; i++)
     {
         char c = data[i];
