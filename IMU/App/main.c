@@ -73,7 +73,7 @@ int main(void)
     printf("  BMI323 + BMP280 IMU Test\r\n");
     printf("  SPI0: PA4-CS PA5-SCK PA6-MISO PA7-MOSI\r\n");
     printf("  I2C0: PB6-SCL PB7-SDA\r\n");
-    printf("  UART: PA9-TX PA10-RX @115200\r\n");
+    printf("  UART: PA9-TX PA10-RX @921600\r\n");
     printf("  Type HELP for commands\r\n");
     printf("========================================\r\n\r\n");
 

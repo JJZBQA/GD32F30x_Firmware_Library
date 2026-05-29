@@ -11,6 +11,8 @@ typedef struct {
     uint32_t hz;
     uint64_t last_us;
     uint32_t frame;
+    uint32_t bmp_div;
+    float gyr_bias_x, gyr_bias_y, gyr_bias_z;
 } stream_state_t;
 
 extern stream_state_t g_stream;

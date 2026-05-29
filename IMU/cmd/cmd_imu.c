@@ -60,11 +60,6 @@ void imu_hal_init(void)
     config[1].type = BMI323_GYRO;
     bmi323_get_sensor_config(config, 2, &bmi_dev);
 
-    struct bmi3_map_int map_int = {.acc_drdy_int = BMI3_INT1,
-                                   .gyr_drdy_int = BMI3_INT1,
-                                   .temp_drdy_int = BMI3_INT1};
-    bmi323_map_interrupt(map_int, &bmi_dev);
-
     config[0].cfg.acc.odr = BMI3_ACC_ODR_100HZ;
     config[0].cfg.acc.range = BMI3_ACC_RANGE_2G;
     config[0].cfg.acc.bwp = BMI3_ACC_BW_ODR_QUARTER;
@@ -78,6 +73,28 @@ void imu_hal_init(void)
     config[1].cfg.gyr.avg_num = BMI3_GYR_AVG1;
 
     bmi323_set_sensor_config(config, 2, &bmi_dev);
+
+    struct bmi3_accel_foc_g_value g_val = {0, 0, 1, 1};
+    bmi323_perform_accel_foc(&g_val, &bmi_dev);
+    printf("[BMI] accel FOC done\r\n");
+
+    delay_1ms(100);
+
+    uint32_t n_samples = 200;
+    int64_t gx_sum = 0, gy_sum = 0, gz_sum = 0;
+    for (uint32_t i = 0; i < n_samples; i++) {
+        bmi3_raw_data_t raw;
+        bmi3_read_all(&bmi_dev, &raw);
+        gx_sum += raw.gyr_x;
+        gy_sum += raw.gyr_y;
+        gz_sum += raw.gyr_z;
+        delay_1ms(10);
+    }
+    g_stream.gyr_bias_x = (float)gx_sum / (float)n_samples;
+    g_stream.gyr_bias_y = (float)gy_sum / (float)n_samples;
+    g_stream.gyr_bias_z = (float)gz_sum / (float)n_samples;
+    printf("[BMI] gyro bias x=%d y=%d z=%d\r\n",
+           (int)g_stream.gyr_bias_x, (int)g_stream.gyr_bias_y, (int)g_stream.gyr_bias_z);
 
     bmi_initialized = 1;
 }
@@ -109,6 +126,7 @@ void bmp_hal_init(void)
     if (bmp280_hal_init(&bmp_ctx, addr) == 0)
     {
         bmp_enabled = 1;
+        delay_1ms(50);
         bmp280_hal_set_ref(&bmp_ctx);
     }
 }
@@ -122,22 +140,23 @@ static void sample_and_print(uint64_t timestamp, uint32_t frame)
     float acc[3], gyr[3], temp_c;
     float pres = 0, bmp_temp = 0, alt = 0;
 
-    i2c_flag_get(HW_I2C_PERIPH, I2C_FLAG_I2CBSY);
-
     bmi3_read_all(&bmi_dev, &raw);
 
     acc[0] = lsb_to_g(raw.acc_x, 2.0f, bmi_dev.resolution);
     acc[1] = lsb_to_g(raw.acc_y, 2.0f, bmi_dev.resolution);
     acc[2] = lsb_to_g(raw.acc_z, 2.0f, bmi_dev.resolution);
-    gyr[0] = lsb_to_dps(raw.gyr_x, 2000.0f, 16);
-    gyr[1] = lsb_to_dps(raw.gyr_y, 2000.0f, 16);
-    gyr[2] = lsb_to_dps(raw.gyr_z, 2000.0f, 16);
-    temp_c = ((float)(int16_t)raw.temp / 512.0f) + 23.0f;
+    gyr[0] = lsb_to_dps(raw.gyr_x, 2000.0f, 16) - g_stream.gyr_bias_x * 2000.0f / 32768.0f;
+    gyr[1] = lsb_to_dps(raw.gyr_y, 2000.0f, 16) - g_stream.gyr_bias_y * 2000.0f / 32768.0f;
+    gyr[2] = lsb_to_dps(raw.gyr_z, 2000.0f, 16) - g_stream.gyr_bias_z * 2000.0f / 32768.0f;
+    temp_c = ((float)raw.temp / 512.0f) + 23.0f;
 
-    if (bmp_enabled)
-    {
-        bmp280_hal_read(&bmp_ctx, &pres, &bmp_temp);
-        alt = altitude_abs(pres) - bmp_ctx.ref_altitude_m;
+    if (bmp_enabled) {
+        g_stream.bmp_div++;
+        if (g_stream.bmp_div >= 10) {
+            g_stream.bmp_div = 0;
+            bmp280_hal_read(&bmp_ctx, &pres, &bmp_temp);
+            alt = altitude_abs(pres) - bmp_ctx.ref_altitude_m;
+        }
     }
 
     printf("%u,%llu,%.3f,%.3f,%.3f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f\r\n",
@@ -345,6 +364,7 @@ cmd_err_t cmd_stream(int argc, char **argv, cmd_io_t *io)
     g_stream.hz = hz;
     g_stream.last_us = dwt_timestamp_us();
     g_stream.frame = 0;
+    g_stream.bmp_div = 0;
 
     led_on();
 
@@ -376,7 +396,10 @@ void stream_poll(void)
     if ((now - g_stream.last_us) >= interval)
     {
         g_stream.last_us += interval;
-        sample_and_print(g_stream.last_us, g_stream.frame);
+        if ((now - g_stream.last_us) > (interval * 2)) {
+            g_stream.last_us = now;
+        }
+        sample_and_print(now, g_stream.frame);
         g_stream.frame++;
     }
 }
