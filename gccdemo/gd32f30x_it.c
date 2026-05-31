@@ -134,8 +134,10 @@ void PendSV_Handler(void)
     \param[out] none
     \retval     none
 */
+extern volatile uint32_t g_sys_tick_ms;
+
 void SysTick_Handler(void)
 {
-    led_spark();
     delay_decrement();
+    g_sys_tick_ms++;
 }
