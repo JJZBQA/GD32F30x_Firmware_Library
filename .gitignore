@@ -5,7 +5,7 @@
 output/
 list/
 build/
-bin/
+/bin/
 obj/
 out/
 
@@ -60,3 +60,6 @@ Desktop.ini
 # ========== Auto-generated ==========
 RTE/
 Doxygen/
+
+# toolchain must be fully tracked (development environment sync)
+!toolchain/**
