@@ -2,24 +2,24 @@
 
 
 /**************************** 
-*Ãû³Æ£ºHP206_soft_reset
-*¹¦ÄÜ£º¶Ôhp206·¢ËÍÈí¸´Î»Ö¸Áî
-*²ÎÊı£ºÎŞ
-*·µ»Ø£ºÎŞ
+*åç§°ï¼šHP206_soft_reset
+*åŠŸèƒ½ï¼šå¯¹hp206å‘é€è½¯å¤ä½æŒ‡ä»¤
+*å‚æ•°ï¼šæ— 
+*è¿”å›ï¼šæ— 
 *****************************/
 void HP206_soft_reset(void)
 {
-	 i2c_write_single(HP20X_ADDRESSCMD,HP20X_SOFT_RST);			//0xec,0x06----½øĞĞÈí¼ş¸´Î»
-	 rt_thread_mdelay(30); //ÑÓÊ±20MS  threadÎó²î+10
+	 i2c_write_single(HP20X_ADDRESSCMD,HP20X_SOFT_RST);			//0xec,0x06----è¿›è¡Œè½¯ä»¶å¤ä½
+	 rt_thread_mdelay(30); //å»¶æ—¶20MS  threadè¯¯å·®+10
 }
 
 /**************************** 
-*Ãû³Æ£ºHp206ReadPressureTemperature
-*¹¦ÄÜ£º»ñÈ¡ÆøÑ¹¡¢º£°Î¡¢ÎÂ¶ÈÊı¾İ
-*²ÎÊı£ºPress--ÆøÑ¹Öµ
-*			 Altitude--º£°Î
-*			 Temp--ÎÂ¶È
-*·µ»Ø£ºÎŞ
+*åç§°ï¼šHp206ReadPressureTemperature
+*åŠŸèƒ½ï¼šè·å–æ°”å‹ã€æµ·æ‹”ã€æ¸©åº¦æ•°æ®
+*å‚æ•°ï¼šPress--æ°”å‹å€¼
+*			 Altitude--æµ·æ‹”
+*			 Temp--æ¸©åº¦
+*è¿”å›ï¼šæ— 
 *****************************/
 void Hp206ReadPressureTemperature(double *Hp206Pressure,double *Hp206Altitude,double *Hp206Temp)
 {
@@ -32,45 +32,45 @@ void Hp206ReadPressureTemperature(double *Hp206Pressure,double *Hp206Altitude,do
 	
   if(i2c_write_single(HP20X_ADDRESSCMD,(HP20X_WR_CONVERT_CMD|Osr_Cfg)) == 1)				//0x40 | 0x08 = 0x48----010: fixed; 010: OSR = 1024; 00: sensor pressure and temperature channel;
 	{
-		rt_thread_mdelay(74);		//ÑÓÊ±64MS ¾ßÌå¿ÉÒÔ¸ù¾İOSRÖµµ÷Õû  threadÎó²î+10
+		rt_thread_mdelay(74);		//å»¶æ—¶64MS å…·ä½“å¯ä»¥æ ¹æ®OSRå€¼è°ƒæ•´  threadè¯¯å·®+10
 		
-		i2c_write_single(HP20X_ADDRESSCMD,HP20X_READ_PT);																//ÃüÁî£º0x10----¶ÁÈ¡ÎÂ¶ÈºÍÑ¹Á¦Êı¾İ
+		i2c_write_single(HP20X_ADDRESSCMD,HP20X_READ_PT);																//å‘½ä»¤ï¼š0x10----è¯»å–æ¸©åº¦å’Œå‹åŠ›æ•°æ®
 		
-		i2c_read(HP20X_ADDRESSCMD,DataBuf,6);																					//¶ÁÈ¡6¸ö×Ö½ÚÊı¾İ£º3¸ö×Ö½ÚµÄÎÂ¶ÈÊı¾İºÍ3¸ö×Ö½ÚµÄÑ¹Á¦Êı¾İ
+		i2c_read(HP20X_ADDRESSCMD,DataBuf,6);																					//è¯»å–6ä¸ªå­—èŠ‚æ•°æ®ï¼š3ä¸ªå­—èŠ‚çš„æ¸©åº¦æ•°æ®å’Œ3ä¸ªå­—èŠ‚çš„å‹åŠ›æ•°æ®
 		
-		Hp206_Temp = DataBuf[0];																															//½«3¸ö×Ö½ÚµÄÎÂ¶ÈÊı¾İÕûºÏ³É24Î»µÄÎÂ¶ÈÊı¾İ
+		Hp206_Temp = DataBuf[0];																															//å°†3ä¸ªå­—èŠ‚çš„æ¸©åº¦æ•°æ®æ•´åˆæˆ24ä½çš„æ¸©åº¦æ•°æ®
 		Hp206_Temp <<= 8;
 		Hp206_Temp |= DataBuf[1];
 		Hp206_Temp <<= 8;
 		Hp206_Temp |= DataBuf[2];
 		
-		if(Hp206_Temp > 0x7FFFFF)																														//ÅĞ¶ÏÊÇ·ñ¸ºÖµ
+		if(Hp206_Temp > 0x7FFFFF)																														//åˆ¤æ–­æ˜¯å¦è´Ÿå€¼
 			Hp206_Temp = Hp206_Temp - 16777216;
 		
-		*Hp206Temp = (double)Hp206_Temp / 100;																							//¼ÆËãÎÂ¶ÈÊı¾İ
+		*Hp206Temp = (double)Hp206_Temp / 100;																							//è®¡ç®—æ¸©åº¦æ•°æ®
 		
-		Hp206_Pressure = DataBuf[3];																													//½«3¸ö×Ö½ÚµÄÑ¹Á¦Êı¾İÕûºÏ³É24Î»µÄÑ¹Á¦Êı¾İ
+		Hp206_Pressure = DataBuf[3];																													//å°†3ä¸ªå­—èŠ‚çš„å‹åŠ›æ•°æ®æ•´åˆæˆ24ä½çš„å‹åŠ›æ•°æ®
 		Hp206_Pressure <<= 8;
 		Hp206_Pressure |= DataBuf[4];
 		Hp206_Pressure <<= 8;
 		Hp206_Pressure |= DataBuf[5];
 		
-		*Hp206Pressure = (double)Hp206_Pressure / 100;																			//¼ÆËãÑ¹Á¦Êı¾İ
+		*Hp206Pressure = (double)Hp206_Pressure / 100;																			//è®¡ç®—å‹åŠ›æ•°æ®
 		
-		i2c_write_single(HP20X_ADDRESSCMD,HP20X_READ_A);																//ÃüÁî£º0x31----¶ÁÈ¡¸ß¶ÈÊı¾İ
+		i2c_write_single(HP20X_ADDRESSCMD,HP20X_READ_A);																//å‘½ä»¤ï¼š0x31----è¯»å–é«˜åº¦æ•°æ®
 		
-		i2c_read(HP20X_ADDRESSCMD,DataBuf,3);																					//¶ÁÈ¡3¸ö×Ö½ÚÊı¾İ£º3¸ö×Ö½ÚµÄ¸ß¶ÈÊı¾İ
+		i2c_read(HP20X_ADDRESSCMD,DataBuf,3);																					//è¯»å–3ä¸ªå­—èŠ‚æ•°æ®ï¼š3ä¸ªå­—èŠ‚çš„é«˜åº¦æ•°æ®
 		
-		Hp206_Altitude = DataBuf[0];																													//½«3¸ö×Ö½ÚµÄ¸ß¶ÈÊı¾İÕûºÏ³É24Î»µÄ¸ß¶ÈÊı¾İ
+		Hp206_Altitude = DataBuf[0];																													//å°†3ä¸ªå­—èŠ‚çš„é«˜åº¦æ•°æ®æ•´åˆæˆ24ä½çš„é«˜åº¦æ•°æ®
 		Hp206_Altitude <<= 8;
 		Hp206_Altitude |= DataBuf[1];
 		Hp206_Altitude <<= 8;
 		Hp206_Altitude |= DataBuf[2];
 		
-		if(Hp206_Altitude > 0x7FFFFF)																												//ÅĞ¶ÏÊÇ·ñ¸ºÖµ
+		if(Hp206_Altitude > 0x7FFFFF)																												//åˆ¤æ–­æ˜¯å¦è´Ÿå€¼
 			Hp206_Altitude = Hp206_Altitude - 16777216;
 		
-		*Hp206Altitude = (double)Hp206_Altitude / 100;																			//¼ÆËã¸ß¶ÈÊı¾İ
+		*Hp206Altitude = (double)Hp206_Altitude / 100;																			//è®¡ç®—é«˜åº¦æ•°æ®
 	}
 }
 

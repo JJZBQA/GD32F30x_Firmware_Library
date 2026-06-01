@@ -3,7 +3,7 @@
 #include "i2c.h"
 
 #define HP20X_SOFT_RST    0x06
-#define HP20X_ADDRESSCMD  0xec      		//CSB PIN = 1£¬¸ßµçÆ½
+#define HP20X_ADDRESSCMD  0xec      		//CSB PIN = 1ï¼Œé«˜ç”µå¹³
 #define HP20XX_RDY      	0x8d
 
 #define HP20X_READ_P      0x30      		//read_p command
