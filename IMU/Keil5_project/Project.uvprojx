@@ -480,6 +480,16 @@
               <FileType>1</FileType>
               <FilePath>..\..\Utilities\Third_Party\BMI323\Source\bmi3.c</FilePath>
             </File>
+            <File>
+              <FileName>hp206_i2c.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Driver\hp206_i2c.c</FilePath>
+            </File>
+            <File>
+              <FileName>hp206_drv.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Driver\hp206_drv.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -1214,6 +1224,16 @@
               <FileName>bmi3.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\Utilities\Third_Party\BMI323\Source\bmi3.c</FilePath>
+            </File>
+            <File>
+              <FileName>hp206_i2c.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Driver\hp206_i2c.c</FilePath>
+            </File>
+            <File>
+              <FileName>hp206_drv.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Driver\hp206_drv.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -1951,6 +1971,16 @@
               <FileName>bmi3.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\Utilities\Third_Party\BMI323\Source\bmi3.c</FilePath>
+            </File>
+            <File>
+              <FileName>hp206_i2c.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Driver\hp206_i2c.c</FilePath>
+            </File>
+            <File>
+              <FileName>hp206_drv.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Driver\hp206_drv.c</FilePath>
             </File>
           </Files>
         </Group>
