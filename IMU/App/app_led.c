@@ -1,23 +1,23 @@
 #include "app_led.h"
-#include "gd32f303CB_eval.h"
+#include "board/board.h"
 
 static uint8_t inited = 0;
 
 void led_init(void)
 {
-    gd_eval_led_init(USER_LED);
-    gd_eval_led_off(USER_LED);
+    board_led_init();
+    board_led_off();
     inited = 1;
 }
 
 void led_on(void)
 {
     if (!inited) led_init();
-    gd_eval_led_on(USER_LED);
+    board_led_on();
 }
 
 void led_off(void)
 {
     if (!inited) led_init();
-    gd_eval_led_off(USER_LED);
+    board_led_off();
 }

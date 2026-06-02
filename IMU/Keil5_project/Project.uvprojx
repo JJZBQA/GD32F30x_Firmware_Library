@@ -732,9 +732,9 @@
           <GroupName>Utilities</GroupName>
           <Files>
             <File>
-              <FileName>gd32f303CB_eval.c</FileName>
+              <FileName>board.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\Utilities\gd32f303CB_eval.c</FilePath>
+              <FilePath>..\..\IMU\board\board.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -1477,9 +1477,9 @@
           <GroupName>Utilities</GroupName>
           <Files>
             <File>
-              <FileName>gd32f303CB_eval.c</FileName>
+              <FileName>board.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\Utilities\gd32f303CB_eval.c</FilePath>
+              <FilePath>..\..\IMU\board\board.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -2224,9 +2224,9 @@
           <GroupName>Utilities</GroupName>
           <Files>
             <File>
-              <FileName>gd32f303CB_eval.c</FileName>
+              <FileName>board.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\Utilities\gd32f303CB_eval.c</FilePath>
+              <FilePath>..\..\IMU\board\board.c</FilePath>
             </File>
           </Files>
         </Group>

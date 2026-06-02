@@ -6,7 +6,7 @@
 #include "gd32f30x.h"
 #include "systick.h"
 #include "core_debug.h"
-#include "gd32f303CB_eval.h"
+#include "board/board.h"
 #include "hw_i2c.h"
 #include "altitude.h"
 #include <stdio.h>
@@ -38,7 +38,7 @@ int main(void)
 
     systick_config();
     dwt_init();
-    gd_eval_com_init(EVAL_COM0);
+    board_dbg_uart_init();
 
     printf("\r\n========================================\r\n");
     printf("  BMP280 Altitude + Kalman Filter\r\n");

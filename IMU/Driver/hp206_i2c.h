@@ -3,11 +3,12 @@
 
 #include "gd32f30x.h"
 #include <stdbool.h>
+#include "board/board.h"
 
 /* PB10 = SCL, PB11 = SDA */
-#define I2C_PORT        GPIOB
-#define I2C_SCL_PIN     GPIO_PIN_10
-#define I2C_SDA_PIN     GPIO_PIN_11
+#define I2C_PORT        BOARD_I2C1_PORT
+#define I2C_SCL_PIN     BOARD_I2C1_SCL_PIN
+#define I2C_SDA_PIN     BOARD_I2C1_SDA_PIN
 
 /* CTL1: PB10 bits 8-11, PB11 bits 12-15 */
 #define I2C_SDA_CTL_SHIFT  12U

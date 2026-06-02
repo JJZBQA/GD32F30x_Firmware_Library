@@ -1,12 +1,13 @@
 #pragma once
 #include "gd32f30x.h"
+#include "board/board.h"
 
-/* SPI0 default pins (LQFP48) */
-#define SPI0_CS_PORT    GPIOA
-#define SPI0_CS_PIN     GPIO_PIN_4
-#define SPI0_SCK_PIN    GPIO_PIN_5
-#define SPI0_MISO_PIN   GPIO_PIN_6
-#define SPI0_MOSI_PIN   GPIO_PIN_7
+/* SPI0 pin mapping (from board.h) */
+#define SPI0_CS_PORT    BOARD_SPI0_PORT
+#define SPI0_CS_PIN     BOARD_SPI0_CS_PIN
+#define SPI0_SCK_PIN    BOARD_SPI0_SCK_PIN
+#define SPI0_MISO_PIN   BOARD_SPI0_MISO_PIN
+#define SPI0_MOSI_PIN   BOARD_SPI0_MOSI_PIN
 
 void    spi0_init(void);
 void    spi0_cs_low(void);

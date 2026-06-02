@@ -1,6 +1,6 @@
 #include "gd32f30x.h"
 #include "systick.h"
-#include "gd32f303CB_eval.h"
+#include "board/board.h"
 #include "bmi323.h"
 #include "bmi323_hal.h"
 #include "core_debug.h"
@@ -77,7 +77,7 @@ int main(void)
 
     systick_config();
     dwt_init();
-    gd_eval_com_init(EVAL_COM0);
+    board_dbg_uart_init();
 
     printf("\r\n========================================\r\n");
     printf("  BMI323 IMU Demo (SPI0)\r\n");

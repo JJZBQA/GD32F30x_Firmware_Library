@@ -26,7 +26,7 @@ void i2c_sda_input(void)
 
 void i2c_io_init(void)
 {
-    rcu_periph_clock_enable(RCU_GPIOB);
+    rcu_periph_clock_enable(BOARD_I2C1_CLK);
 
     uint32_t r = GPIO_CTL1(I2C_PORT);
     r = (r & ~(0xFU << I2C_SCL_CTL_SHIFT)) | (0x3U << I2C_SCL_CTL_SHIFT);

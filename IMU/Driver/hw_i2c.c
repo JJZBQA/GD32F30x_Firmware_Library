@@ -2,7 +2,7 @@
 
 void hw_i2c_gpio_init(void)
 {
-    rcu_periph_clock_enable(RCU_GPIOB);
+    rcu_periph_clock_enable(BOARD_I2C0_CLK);
     gpio_init(HW_I2C_PORT, GPIO_MODE_AF_OD, GPIO_OSPEED_50MHZ,
               HW_I2C_SCL_PIN | HW_I2C_SDA_PIN);
 }

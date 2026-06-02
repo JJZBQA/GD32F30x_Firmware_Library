@@ -2,12 +2,12 @@
 
 void spi0_init(void)
 {
-    rcu_periph_clock_enable(RCU_GPIOA);
+    rcu_periph_clock_enable(BOARD_SPI0_CLK);
     rcu_periph_clock_enable(RCU_SPI0);
 
-    gpio_init(GPIOA, GPIO_MODE_AF_PP, GPIO_OSPEED_50MHZ, SPI0_SCK_PIN | SPI0_MOSI_PIN);
-    gpio_init(GPIOA, GPIO_MODE_IN_FLOATING, GPIO_OSPEED_50MHZ, SPI0_MISO_PIN);
-    gpio_init(GPIOA, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, SPI0_CS_PIN);
+    gpio_init(BOARD_SPI0_PORT, GPIO_MODE_AF_PP, GPIO_OSPEED_50MHZ, SPI0_SCK_PIN | SPI0_MOSI_PIN);
+    gpio_init(BOARD_SPI0_PORT, GPIO_MODE_IN_FLOATING, GPIO_OSPEED_50MHZ, SPI0_MISO_PIN);
+    gpio_init(BOARD_SPI0_PORT, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, SPI0_CS_PIN);
     gpio_bit_set(SPI0_CS_PORT, SPI0_CS_PIN);
 
     spi_parameter_struct spi_cfg;
