@@ -2,6 +2,7 @@
 
 void spi0_init(void)
 {
+    chMtxObjectInit(&spi_mtx);
     rcu_periph_clock_enable(BOARD_SPI0_CLK);
     rcu_periph_clock_enable(RCU_SPI0);
 
@@ -25,12 +26,14 @@ void spi0_init(void)
 
 void spi0_cs_low(void)
 {
+    chMtxLock(&spi_mtx);
     gpio_bit_reset(SPI0_CS_PORT, SPI0_CS_PIN);
 }
 
 void spi0_cs_high(void)
 {
     gpio_bit_set(SPI0_CS_PORT, SPI0_CS_PIN);
+    chMtxUnlock(&spi_mtx);
 }
 
 uint8_t spi0_tx_rx_byte(uint8_t data)

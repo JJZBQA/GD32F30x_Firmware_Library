@@ -1,6 +1,7 @@
 #pragma once
 #include "gd32f30x.h"
 #include "board/board.h"
+#include "ch.h"
 
 #define HW_I2C_TIMEOUT    50000U
 #define HW_I2C_OWN_ADDR   0x00U
@@ -18,3 +19,5 @@ int8_t  hw_i2c_bus_write(uint8_t dev_addr, uint8_t reg_addr, uint8_t *data, uint
 int8_t  hw_i2c_bus_read(uint8_t dev_addr, uint8_t reg_addr, uint8_t *data, uint8_t len);
 void    hw_i2c_scan(uint8_t *found_list, uint8_t *count);
 void    hw_i2c_bus_reset(void);
+
+extern mutex_t i2c_mtx;

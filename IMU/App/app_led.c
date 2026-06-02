@@ -21,3 +21,9 @@ void led_off(void)
     if (!inited) led_init();
     board_led_off();
 }
+
+void led_toggle(void)
+{
+    if (!inited) led_init();
+    board_led_toggle();
+}

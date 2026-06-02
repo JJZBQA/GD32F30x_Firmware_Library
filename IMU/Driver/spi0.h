@@ -1,6 +1,7 @@
 #pragma once
 #include "gd32f30x.h"
 #include "board/board.h"
+#include "ch.h"
 
 /* SPI0 pin mapping (from board.h) */
 #define SPI0_CS_PORT    BOARD_SPI0_PORT
@@ -13,3 +14,5 @@ void    spi0_init(void);
 void    spi0_cs_low(void);
 void    spi0_cs_high(void);
 uint8_t spi0_tx_rx_byte(uint8_t data);
+
+extern mutex_t spi_mtx;

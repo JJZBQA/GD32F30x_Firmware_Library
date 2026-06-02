@@ -63,7 +63,38 @@ From `.vscode/c_cpp_properties.json`:
 - Links `cmsis-dsp/arm_cortexM4lf_math.lib` for CMSIS-DSP functions (`arm_math.h`)
 - Project files (same as Template): `main.c`, `systick.c/h`, `gd32f30x_it.c/h`, `gd32f30x_libopt.h`
 
-## Other user directories
+## ChibiOS/RT integration
+
+ChibiOS/RT v7.0.4 kernel ported to GD32F303CBT6:
+
+- **Source location:** `chibios/` — partial extraction (RT kernel + ARMv7-M port only)
+- **Port layer:**
+  - `chibios/os/common/ports/ARMv7-M/chcore.c`, `chcore.h`, `chcoreasm.S` — context switching, thread primitives
+  - `chibios/os/common/startup/ARMCMx/devices/GD32F30x/cmparams.h` — Cortex-M4 params (FPU, priority bits)
+- **Configuration:** `IMU/Config/chconf.h` — minimal kernel config (threads, mutexes, 1ms tick)
+- **License:** `chibios/os/rt/include/chlicense.h` — GPLv3, full feature set
+
+### Project files (Keil uVision)
+
+ChibiOS kernel source files added to `Application` group in `Project.uvprojx`:
+- `chsys.c, chthreads.c, chschd.c, chmtx.c` — RT kernel (scheduler, threads, mutexes)
+- `chcore.c, chcoreasm.S` — ARMv7-M port
+- `chvt.c` — virtual timers
+- `chinstances.c, chdebug.c, chregistry.c` — instance/debug/registry support
+
+### Handlers reserved by ChibiOS
+
+The following handlers in `gd32f30x_it.c` are **removed** (ChibiOS provides them):
+- `SVC_Handler` — context switch supervisor call
+- `PendSV_Handler` — pendable service call
+
+`SysTick_Handler` in `gd32f30x_it.c` calls `chSysTimerHandlerI()` for the ChibiOS system tick.
+
+### Preemption model
+
+Thread-safe I2C/SPI access via `mutex_t` (`spi_mtx`, `i2c_mtx`). All user interrupts run at thread priority and can use `chSysLockFromISR()`/`chSysUnlockFromISR()` when needed.
+
+### Other user directories
 
 - `esp01s/` — ESP8266 AT utilities (Python scripts, requires `pip install pdfplumber PyMuPDF pdfminer.six`)
 

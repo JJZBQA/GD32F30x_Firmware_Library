@@ -392,7 +392,7 @@ void stream_poll(void)
 
     uint64_t now = dwt_timestamp_us();
     uint64_t interval = 1000000ULL / g_stream.hz;
-
+    
     if ((now - g_stream.last_us) >= interval)
     {
         g_stream.last_us += interval;

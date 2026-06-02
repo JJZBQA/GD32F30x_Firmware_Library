@@ -4,6 +4,7 @@
             "name": "IMU GD32F30X_HD",
             "includePath": [
                 "${workspaceFolder}/IMU/**",
+                "${workspaceFolder}/chibios/**",
                 "${workspaceFolder}/cmsis-dsp/**",
                 "${workspaceFolder}/Utilities/**",
                 "${workspaceFolder}/Firmware/**"
@@ -23,6 +24,7 @@
             "browse": {
                 "path": [
                     "${workspaceFolder}/IMU",
+                    "${workspaceFolder}/chibios",
                     "${workspaceFolder}/cmsis-dsp",
                     "${workspaceFolder}/Utilities",
                     "${workspaceFolder}/Firmware"

@@ -12,7 +12,7 @@
       <ToolsetName>ARM-ADS</ToolsetName>
       <pArmCC>5060960::V5.06 update 7 (build 960)::.\ARMCC</pArmCC>
       <pCCUsed>5060960::V5.06 update 7 (build 960)::.\ARMCC</pCCUsed>
-      <uAC6>0</uAC6>
+      <uAC6>1</uAC6>
       <TargetOption>
         <TargetCommonOption>
           <Device>GD32F307VC</Device>
@@ -341,7 +341,7 @@
               <MiscControls></MiscControls>
               <Define>USE_STDPERIPH_DRIVER,GD32F30X_CL</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\Firmware\CMSIS;..\..\Firmware\CMSIS\GD\GD32F30x\Include;..\..\Firmware\GD32F30x_standard_peripheral\Include;..\..\Utilities;..\;..\..\IMU\App;..\..\IMU\Driver;..\..\IMU\Lib;..\..\IMU\Config;..\..\IMU\esp01s;..\..\Utilities\Third_Party\BMP280;..\..\Utilities\Third_Party\BMI323\Source</IncludePath>
+              <IncludePath>..\..\Firmware\CMSIS;..\..\Firmware\CMSIS\GD\GD32F30x\Include;..\..\Firmware\GD32F30x_standard_peripheral\Include;..\..\Utilities;..\;..\..\IMU\App;..\..\IMU\Driver;..\..\IMU\Lib;..\..\IMU\Config;..\..\IMU\esp01s;..\..\Utilities\Third_Party\BMP280;..\..\Utilities\Third_Party\BMI323\Source;..\..\chibios\os\rt\include;..\..\chibios\os\common\ports\ARM-common;..\..\chibios\os\common\ports\ARMv7-M;..\..\chibios\os\common\ports\ARMv7-M\compilers\GCC;..\..\chibios\os\common\startup\ARMCMx\devices\GD32F30x;..\..\chibios\os\common\portability\GCC</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -359,7 +359,7 @@
               <MiscControls></MiscControls>
               <Define></Define>
               <Undefine></Undefine>
-              <IncludePath></IncludePath>
+              <IncludePath>..\..\IMU\Config;..\..\chibios\os\rt\include;..\..\chibios\os\common\startup\ARMCMx\devices\GD32F30x;..\..\chibios\os\common\ports\ARMv7-M;..\..\chibios\os\common\ports\ARM-common;..\..\chibios\os\common\ports\ARMv7-M\compilers\GCC;..\..\Firmware\CMSIS;..\..\Firmware\CMSIS\GD\GD32F30x\Include</IncludePath>
             </VariousControls>
           </Aads>
           <LDads>
@@ -394,6 +394,62 @@
               <FileName>main.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\App\main.c</FilePath>
+            </File>
+            <File>
+              <FileName>main_threads.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\App\main_threads.c</FilePath>
+            </File>
+            <File>
+              <FileName>chsys.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chsys.c</FilePath>
+            </File>
+            <File>
+              <FileName>chthreads.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chthreads.c</FilePath>
+            </File>
+            <File>
+              <FileName>chschd.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chschd.c</FilePath>
+            </File>
+            <File>
+              <FileName>chmtx.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chmtx.c</FilePath>
+            </File>
+
+            <File>
+              <FileName>chcore.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\common\ports\ARMv7-M\chcore.c</FilePath>
+            </File>
+            <File>
+              <FileName>chcoreasm.S</FileName>
+              <FileType>2</FileType>
+              <FilePath>..\..\chibios\os\common\ports\ARMv7-M\compilers\GCC\chcoreasm.S</FilePath>
+            </File>
+            <File>
+              <FileName>chvt.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chvt.c</FilePath>
+            </File>
+            <File>
+              <FileName>chinstances.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chinstances.c</FilePath>
+            </File>
+            <File>
+              <FileName>chdebug.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chdebug.c</FilePath>
+            </File>
+            <File>
+              <FileName>chregistry.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chregistry.c</FilePath>
             </File>
             <File>
               <FileName>systick.c</FileName>
@@ -757,7 +813,7 @@
       <TargetName>GD32F30X_XD</TargetName>
       <ToolsetNumber>0x4</ToolsetNumber>
       <ToolsetName>ARM-ADS</ToolsetName>
-      <uAC6>0</uAC6>
+      <uAC6>1</uAC6>
       <TargetOption>
         <TargetCommonOption>
           <Device>GD32F303RK</Device>
@@ -1086,7 +1142,7 @@
               <MiscControls></MiscControls>
               <Define>USE_STDPERIPH_DRIVER,GD32F30X_XD</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\Firmware\CMSIS;..\..\Firmware\CMSIS\GD\GD32F30x\Include;..\..\Firmware\GD32F30x_standard_peripheral\Include;..\..\Utilities;..\;..\..\IMU\App;..\..\IMU\Driver;..\..\IMU\Lib;..\..\IMU\Config;..\..\IMU\esp01s;..\..\Utilities\Third_Party\BMP280;..\..\Utilities\Third_Party\BMI323\Source</IncludePath>
+              <IncludePath>..\..\Firmware\CMSIS;..\..\Firmware\CMSIS\GD\GD32F30x\Include;..\..\Firmware\GD32F30x_standard_peripheral\Include;..\..\Utilities;..\;..\..\IMU\App;..\..\IMU\Driver;..\..\IMU\Lib;..\..\IMU\Config;..\..\IMU\esp01s;..\..\Utilities\Third_Party\BMP280;..\..\Utilities\Third_Party\BMI323\Source;..\..\chibios\os\rt\include;..\..\chibios\os\common\ports\ARM-common;..\..\chibios\os\common\ports\ARMv7-M;..\..\chibios\os\common\ports\ARMv7-M\compilers\GCC;..\..\chibios\os\common\startup\ARMCMx\devices\GD32F30x;..\..\chibios\os\common\portability\GCC</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -1104,7 +1160,7 @@
               <MiscControls></MiscControls>
               <Define></Define>
               <Undefine></Undefine>
-              <IncludePath></IncludePath>
+              <IncludePath>..\..\IMU\Config;..\..\chibios\os\rt\include;..\..\chibios\os\common\startup\ARMCMx\devices\GD32F30x;..\..\chibios\os\common\ports\ARMv7-M;..\..\chibios\os\common\ports\ARM-common;..\..\chibios\os\common\ports\ARMv7-M\compilers\GCC;..\..\Firmware\CMSIS;..\..\Firmware\CMSIS\GD\GD32F30x\Include</IncludePath>
             </VariousControls>
           </Aads>
           <LDads>
@@ -1139,6 +1195,62 @@
               <FileName>main.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\App\main.c</FilePath>
+            </File>
+            <File>
+              <FileName>main_threads.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\App\main_threads.c</FilePath>
+            </File>
+            <File>
+              <FileName>chsys.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chsys.c</FilePath>
+            </File>
+            <File>
+              <FileName>chthreads.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chthreads.c</FilePath>
+            </File>
+            <File>
+              <FileName>chschd.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chschd.c</FilePath>
+            </File>
+            <File>
+              <FileName>chmtx.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chmtx.c</FilePath>
+            </File>
+
+            <File>
+              <FileName>chcore.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\common\ports\ARMv7-M\chcore.c</FilePath>
+            </File>
+            <File>
+              <FileName>chcoreasm.S</FileName>
+              <FileType>2</FileType>
+              <FilePath>..\..\chibios\os\common\ports\ARMv7-M\compilers\GCC\chcoreasm.S</FilePath>
+            </File>
+            <File>
+              <FileName>chvt.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chvt.c</FilePath>
+            </File>
+            <File>
+              <FileName>chinstances.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chinstances.c</FilePath>
+            </File>
+            <File>
+              <FileName>chdebug.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chdebug.c</FilePath>
+            </File>
+            <File>
+              <FileName>chregistry.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chregistry.c</FilePath>
             </File>
             <File>
               <FileName>systick.c</FileName>
@@ -1833,7 +1945,7 @@
               <MiscControls></MiscControls>
               <Define>USE_STDPERIPH_DRIVER,GD32F30X_HD,__TARGET_FPU_VFP,ARM_MATH_CM4</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\Firmware\CMSIS;..\..\Firmware\CMSIS\GD\GD32F30x\Include;..\..\Firmware\GD32F30x_standard_peripheral\Include;..\..\Utilities;..\;..\..\IMU\App;..\..\IMU\Driver;..\..\IMU\Lib;..\..\IMU\Config;..\..\IMU\esp01s;..\..\cmsis-dsp\include;..\..\Utilities\Third_Party\BMP280;..\..\Utilities\Third_Party\BMI323\Source</IncludePath>
+              <IncludePath>..\..\Firmware\CMSIS;..\..\Firmware\CMSIS\GD\GD32F30x\Include;..\..\Firmware\GD32F30x_standard_peripheral\Include;..\..\Utilities;..\;..\..\IMU\App;..\..\IMU\Driver;..\..\IMU\Lib;..\..\IMU\Config;..\..\IMU\esp01s;..\..\cmsis-dsp\include;..\..\Utilities\Third_Party\BMP280;..\..\Utilities\Third_Party\BMI323\Source;..\..\chibios\os\rt\include;..\..\chibios\os\common\ports\ARM-common;..\..\chibios\os\common\ports\ARMv7-M;..\..\chibios\os\common\ports\ARMv7-M\compilers\GCC;..\..\chibios\os\common\startup\ARMCMx\devices\GD32F30x;..\..\chibios\os\common\portability\GCC</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -1851,7 +1963,7 @@
               <MiscControls></MiscControls>
               <Define></Define>
               <Undefine></Undefine>
-              <IncludePath></IncludePath>
+              <IncludePath>..\..\IMU\Config;..\..\chibios\os\rt\include;..\..\chibios\os\common\startup\ARMCMx\devices\GD32F30x;..\..\chibios\os\common\ports\ARMv7-M;..\..\chibios\os\common\ports\ARM-common;..\..\chibios\os\common\ports\ARMv7-M\compilers\GCC;..\..\Firmware\CMSIS;..\..\Firmware\CMSIS\GD\GD32F30x\Include</IncludePath>
             </VariousControls>
           </Aads>
           <LDads>
@@ -1886,6 +1998,62 @@
               <FileName>main.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\App\main.c</FilePath>
+            </File>
+            <File>
+              <FileName>main_threads.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\App\main_threads.c</FilePath>
+            </File>
+            <File>
+              <FileName>chsys.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chsys.c</FilePath>
+            </File>
+            <File>
+              <FileName>chthreads.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chthreads.c</FilePath>
+            </File>
+            <File>
+              <FileName>chschd.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chschd.c</FilePath>
+            </File>
+            <File>
+              <FileName>chmtx.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chmtx.c</FilePath>
+            </File>
+
+            <File>
+              <FileName>chcore.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\common\ports\ARMv7-M\chcore.c</FilePath>
+            </File>
+            <File>
+              <FileName>chcoreasm.S</FileName>
+              <FileType>2</FileType>
+              <FilePath>..\..\chibios\os\common\ports\ARMv7-M\compilers\GCC\chcoreasm.S</FilePath>
+            </File>
+            <File>
+              <FileName>chvt.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chvt.c</FilePath>
+            </File>
+            <File>
+              <FileName>chinstances.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chinstances.c</FilePath>
+            </File>
+            <File>
+              <FileName>chdebug.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chdebug.c</FilePath>
+            </File>
+            <File>
+              <FileName>chregistry.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chregistry.c</FilePath>
             </File>
             <File>
               <FileName>systick.c</FileName>

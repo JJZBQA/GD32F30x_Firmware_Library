@@ -20,6 +20,7 @@ void hw_i2c_config(void)
 
 void hw_i2c_init(void)
 {
+    chMtxObjectInit(&i2c_mtx);
     hw_i2c_gpio_init();
     hw_i2c_config();
 }
@@ -70,18 +71,21 @@ static uint8_t wait_stop(uint32_t i2c_periph)
 
 uint8_t hw_i2c_probe(uint8_t addr_7bit)
 {
+    uint8_t ret = 0;
     uint32_t addr_8bit = (uint32_t)(addr_7bit << 1);
     uint32_t timeout;
 
+    chMtxLock(&i2c_mtx);
+
     if (!wait_flag_clear(HW_I2C_PERIPH, I2C_FLAG_I2CBSY)) {
         hw_i2c_bus_reset();
-        return 0;
+        goto done;
     }
 
     i2c_start_on_bus(HW_I2C_PERIPH);
     if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_SBSEND)) {
         hw_i2c_bus_reset();
-        return 0;
+        goto done;
     }
 
     i2c_master_addressing(HW_I2C_PERIPH, addr_8bit, I2C_TRANSMITTER);
@@ -92,75 +96,88 @@ uint8_t hw_i2c_probe(uint8_t addr_7bit)
             i2c_flag_clear(HW_I2C_PERIPH, I2C_FLAG_ADDSEND);
             i2c_stop_on_bus(HW_I2C_PERIPH);
             wait_stop(HW_I2C_PERIPH);
-            return 1;
+            ret = 1;
+            goto done;
         }
         if (i2c_flag_get(HW_I2C_PERIPH, I2C_FLAG_AERR)) {
             i2c_flag_clear(HW_I2C_PERIPH, I2C_FLAG_AERR);
             i2c_stop_on_bus(HW_I2C_PERIPH);
             wait_stop(HW_I2C_PERIPH);
-            return 0;
+            goto done;
         }
     }
 
     hw_i2c_bus_reset();
-    return 0;
+
+done:
+    chMtxUnlock(&i2c_mtx);
+    return ret;
 }
 
 int8_t hw_i2c_bus_write(uint8_t dev_addr, uint8_t reg_addr, uint8_t *data, uint8_t len)
 {
+    int8_t ret = 0;
     uint32_t addr_8bit = (uint32_t)(dev_addr << 1);
 
-    if (!wait_flag_clear(HW_I2C_PERIPH, I2C_FLAG_I2CBSY)) { hw_i2c_bus_reset(); return -1; }
+    chMtxLock(&i2c_mtx);
+
+    if (!wait_flag_clear(HW_I2C_PERIPH, I2C_FLAG_I2CBSY)) { hw_i2c_bus_reset(); ret = -1; goto done; }
 
     i2c_start_on_bus(HW_I2C_PERIPH);
-    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_SBSEND)) { hw_i2c_bus_reset(); return -1; }
+    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_SBSEND)) { hw_i2c_bus_reset(); ret = -1; goto done; }
 
     i2c_master_addressing(HW_I2C_PERIPH, addr_8bit, I2C_TRANSMITTER);
-    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_ADDSEND)) { hw_i2c_bus_reset(); return -1; }
+    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_ADDSEND)) { hw_i2c_bus_reset(); ret = -1; goto done; }
     i2c_flag_clear(HW_I2C_PERIPH, I2C_FLAG_ADDSEND);
 
-    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_TBE)) { hw_i2c_bus_reset(); return -1; }
+    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_TBE)) { hw_i2c_bus_reset(); ret = -1; goto done; }
     i2c_data_transmit(HW_I2C_PERIPH, reg_addr);
-    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_BTC)) { hw_i2c_bus_reset(); return -1; }
+    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_BTC)) { hw_i2c_bus_reset(); ret = -1; goto done; }
 
     for (uint8_t i = 0; i < len; i++) {
         i2c_data_transmit(HW_I2C_PERIPH, data[i]);
-        if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_BTC)) { hw_i2c_bus_reset(); return -1; }
+        if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_BTC)) { hw_i2c_bus_reset(); ret = -1; goto done; }
     }
 
     i2c_stop_on_bus(HW_I2C_PERIPH);
     wait_stop(HW_I2C_PERIPH);
-    return 0;
+
+done:
+    chMtxUnlock(&i2c_mtx);
+    return ret;
 }
 
 int8_t hw_i2c_bus_read(uint8_t dev_addr, uint8_t reg_addr, uint8_t *data, uint8_t len)
 {
+    int8_t ret = 0;
     uint32_t addr_8bit = (uint32_t)(dev_addr << 1);
 
-    if (!wait_flag_clear(HW_I2C_PERIPH, I2C_FLAG_I2CBSY)) { hw_i2c_bus_reset(); return -1; }
+    chMtxLock(&i2c_mtx);
+
+    if (!wait_flag_clear(HW_I2C_PERIPH, I2C_FLAG_I2CBSY)) { hw_i2c_bus_reset(); ret = -1; goto done; }
 
     i2c_start_on_bus(HW_I2C_PERIPH);
-    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_SBSEND)) { hw_i2c_bus_reset(); return -1; }
+    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_SBSEND)) { hw_i2c_bus_reset(); ret = -1; goto done; }
 
     i2c_master_addressing(HW_I2C_PERIPH, addr_8bit, I2C_TRANSMITTER);
-    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_ADDSEND)) { hw_i2c_bus_reset(); return -1; }
+    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_ADDSEND)) { hw_i2c_bus_reset(); ret = -1; goto done; }
     i2c_flag_clear(HW_I2C_PERIPH, I2C_FLAG_ADDSEND);
 
-    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_TBE)) { hw_i2c_bus_reset(); return -1; }
+    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_TBE)) { hw_i2c_bus_reset(); ret = -1; goto done; }
     i2c_data_transmit(HW_I2C_PERIPH, reg_addr);
-    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_BTC)) { hw_i2c_bus_reset(); return -1; }
+    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_BTC)) { hw_i2c_bus_reset(); ret = -1; goto done; }
 
     i2c_start_on_bus(HW_I2C_PERIPH);
-    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_SBSEND)) { hw_i2c_bus_reset(); return -1; }
+    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_SBSEND)) { hw_i2c_bus_reset(); ret = -1; goto done; }
 
     i2c_master_addressing(HW_I2C_PERIPH, addr_8bit, I2C_RECEIVER);
-    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_ADDSEND)) { hw_i2c_bus_reset(); return -1; }
+    if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_ADDSEND)) { hw_i2c_bus_reset(); ret = -1; goto done; }
 
     if (len == 1) {
         i2c_ack_config(HW_I2C_PERIPH, I2C_ACK_DISABLE);
         i2c_flag_clear(HW_I2C_PERIPH, I2C_FLAG_ADDSEND);
         i2c_stop_on_bus(HW_I2C_PERIPH);
-        if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_RBNE)) { hw_i2c_bus_reset(); return -1; }
+        if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_RBNE)) { hw_i2c_bus_reset(); ret = -1; goto done; }
         data[0] = i2c_data_receive(HW_I2C_PERIPH);
         wait_stop(HW_I2C_PERIPH);
         i2c_ack_config(HW_I2C_PERIPH, I2C_ACK_ENABLE);
@@ -168,11 +185,11 @@ int8_t hw_i2c_bus_read(uint8_t dev_addr, uint8_t reg_addr, uint8_t *data, uint8_
         i2c_ackpos_config(HW_I2C_PERIPH, I2C_ACKPOS_NEXT);
         i2c_ack_config(HW_I2C_PERIPH, I2C_ACK_DISABLE);
         i2c_flag_clear(HW_I2C_PERIPH, I2C_FLAG_ADDSEND);
-        if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_BTC)) { hw_i2c_bus_reset(); return -1; }
+        if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_BTC)) { hw_i2c_bus_reset(); ret = -1; goto done; }
         i2c_stop_on_bus(HW_I2C_PERIPH);
-        if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_RBNE)) { hw_i2c_bus_reset(); return -1; }
+        if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_RBNE)) { hw_i2c_bus_reset(); ret = -1; goto done; }
         data[0] = i2c_data_receive(HW_I2C_PERIPH);
-        if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_RBNE)) { hw_i2c_bus_reset(); return -1; }
+        if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_RBNE)) { hw_i2c_bus_reset(); ret = -1; goto done; }
         data[1] = i2c_data_receive(HW_I2C_PERIPH);
         wait_stop(HW_I2C_PERIPH);
         i2c_ackpos_config(HW_I2C_PERIPH, I2C_ACKPOS_CURRENT);
@@ -180,20 +197,24 @@ int8_t hw_i2c_bus_read(uint8_t dev_addr, uint8_t reg_addr, uint8_t *data, uint8_
     } else {
         i2c_flag_clear(HW_I2C_PERIPH, I2C_FLAG_ADDSEND);
         for (uint8_t i = 0; i < len; i++) {
-            if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_RBNE)) { hw_i2c_bus_reset(); return -1; }
+            if (!wait_flag(HW_I2C_PERIPH, I2C_FLAG_RBNE)) { hw_i2c_bus_reset(); ret = -1; goto done; }
             if (i == (uint8_t)(len - 3)) {
                 while (!i2c_flag_get(HW_I2C_PERIPH, I2C_FLAG_BTC));
                 i2c_ack_config(HW_I2C_PERIPH, I2C_ACK_DISABLE);
             }
             data[i] = i2c_data_receive(HW_I2C_PERIPH);
         }
-        i2c_stop_on_bus(HW_I2C_PERIPH);
-        wait_stop(HW_I2C_PERIPH);
-        i2c_ack_config(HW_I2C_PERIPH, I2C_ACK_ENABLE);
+    i2c_stop_on_bus(HW_I2C_PERIPH);
+    wait_stop(HW_I2C_PERIPH);
+    i2c_ack_config(HW_I2C_PERIPH, I2C_ACK_ENABLE);
     }
 
-    return 0;
+done:
+    chMtxUnlock(&i2c_mtx);
+    return ret;
 }
+
+
 
 void hw_i2c_scan(uint8_t *found_list, uint8_t *count)
 {

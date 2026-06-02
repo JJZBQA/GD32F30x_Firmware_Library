@@ -33,11 +33,8 @@ OF SUCH DAMAGE.
 */
 
 #include "gd32f30x_it.h"
-#include "main.h"
-#include "systick.h"
-#include "cmd/cmd.h"
-#include "esp01s/esp01s.h"
 #include <stdio.h>
+#include "ch.h"
 
 
 
@@ -113,32 +110,12 @@ void UsageFault_Handler(void)
 }
 
 /*!
-    \brief      this function handles SVC exception
-    \param[in]  none
-    \param[out] none
-    \retval     none
-*/
-void SVC_Handler(void)
-{
-}
-
-/*!
     \brief      this function handles DebugMon exception
     \param[in]  none
     \param[out] none
     \retval     none
 */
 void DebugMon_Handler(void)
-{
-}
-
-/*!
-    \brief      this function handles PendSV exception
-    \param[in]  none
-    \param[out] none
-    \retval     none
-*/
-void PendSV_Handler(void)
 {
 }
 
@@ -150,14 +127,9 @@ void PendSV_Handler(void)
 */
 void SysTick_Handler(void)
 {
-    delay_decrement();
-    esp01s_tick();
-    g_sys_tick_ms++;
+    chSysLockFromISR();
+    chSysTimerHandlerI();
+    chSysUnlockFromISR();
 }
 
-void USART1_IRQHandler(void)
-{
-    if (usart_interrupt_flag_get(USART1, USART_INT_FLAG_RBNE) != RESET) {
-        esp01s_irq_rx((uint8_t)usart_data_receive(USART1));
-    }
-}
+
