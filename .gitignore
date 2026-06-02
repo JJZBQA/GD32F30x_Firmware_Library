@@ -1,6 +1,9 @@
 # opencode config (contains secrets)
 .opencode/
 
+# ========== CodeGraph local index ==========
+.codegraph/
+
 # ========== Build output directories ==========
 output/
 list/
