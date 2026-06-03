@@ -1,5 +1,7 @@
 #include "spi0.h"
 
+mutex_t spi_mtx;
+
 void spi0_init(void)
 {
     chMtxObjectInit(&spi_mtx);

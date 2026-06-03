@@ -28,7 +28,9 @@ int8_t bmp280_hal_init(bmp280_hal_t *ctx, uint8_t i2c_addr)
         return -1;
     }
 
-    bmp280_set_work_mode(BMP280_STANDARD_RESOLUTION_MODE);
+    bmp280_set_work_mode(BMP280_ULTRA_HIGH_RESOLUTION_MODE);
+    bmp280_set_filter(BMP280_FILTER_COEFF_16);
+    bmp280_set_standby_durn(BMP280_STANDBY_TIME_125_MS);
     bmp280_set_power_mode(BMP280_NORMAL_MODE);
 
     ctx->ref_pressure_hpa = 0.0f;

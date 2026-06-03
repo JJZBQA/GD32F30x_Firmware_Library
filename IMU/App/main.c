@@ -27,10 +27,10 @@ int main(void)
 
     chThdCreateStatic(wa_blink, sizeof(wa_blink), NORMALPRIO + 1,
                       blink_print_thread, NULL);
-    chThdCreateStatic(wa_info, sizeof(wa_info), NORMALPRIO,
-                      info_thread, NULL);
-
-    printf("[main] all threads created, entering idle loop\r\n");
+    // chThdCreateStatic(wa_bmp280, sizeof(wa_bmp280), NORMALPRIO,
+    //                   bmp280_thread, NULL);
+    chThdCreateStatic(wa_bmi323, sizeof(wa_bmi323), NORMALPRIO+1,
+                      bmi323_thread, NULL);
 
     while (true)
     {

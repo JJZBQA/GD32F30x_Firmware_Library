@@ -546,6 +546,16 @@
               <FileType>1</FileType>
               <FilePath>..\Driver\hp206_drv.c</FilePath>
             </File>
+            <File>
+              <FileName>attitude_ekf.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Lib\attitude_ekf.c</FilePath>
+            </File>
+            <File>
+              <FileName>bmi323_thread.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\App\bmi323_thread.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -1346,6 +1356,16 @@
               <FileName>hp206_drv.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Driver\hp206_drv.c</FilePath>
+            </File>
+            <File>
+              <FileName>attitude_ekf.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Lib\attitude_ekf.c</FilePath>
+            </File>
+            <File>
+              <FileName>bmi323_thread.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\App\bmi323_thread.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -2149,6 +2169,16 @@
               <FileName>hp206_drv.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Driver\hp206_drv.c</FilePath>
+            </File>
+            <File>
+              <FileName>attitude_ekf.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Lib\attitude_ekf.c</FilePath>
+            </File>
+            <File>
+              <FileName>bmi323_thread.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\App\bmi323_thread.c</FilePath>
             </File>
           </Files>
         </Group>

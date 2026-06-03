@@ -4,6 +4,7 @@
 #include "hp206_i2c.h"
 
 #define HP20X_SOFT_RST          0x06
+#define HP20X_ANA_CAL          0x28
 #define HP20X_ADDRESSCMD        0xEC       /* 0x76 << 1, CSB=1 */
 #define HP20XX_RDY              0x8D
 
@@ -23,5 +24,7 @@
 
 void HP206_soft_reset(void);
 void Hp206ReadPressureTemperature(double *Pressure, double *Altitude, double *Temp);
+void Hp206_ReadHighRes(double *Pressure, double *Altitude, double *Temp);
+void HP206_AnalogCalibrate(void);
 
 #endif

@@ -1,5 +1,7 @@
 #include "hw_i2c.h"
 
+mutex_t i2c_mtx;
+
 void hw_i2c_gpio_init(void)
 {
     rcu_periph_clock_enable(BOARD_I2C0_CLK);

@@ -2,29 +2,13 @@
 #include <stdlib.h>
 #include "cmd_imu.h"
 #include "bmi323.h"
+#include "bmi323_hal.h"
 #include "hw_i2c.h"
 #include "altitude.h"
 #include "systick.h"
 #include "core_debug.h"
 #include "app_led.h"
 
-/* ------------------------------------------------------------------ */
-/*  Conversions (from main.c)                                         */
-/* ------------------------------------------------------------------ */
-static float lsb_to_g(int16_t val, float g_range, uint8_t bit_width)
-{
-    float half_scale = (float)(1UL << (bit_width - 1));
-    return (val * g_range) / half_scale;
-}
-static float lsb_to_dps(int16_t val, float dps, uint8_t bit_width)
-{
-    float half_scale = (float)(1UL << (bit_width - 1));
-    return (dps / half_scale) * val;
-}
-
-/* ------------------------------------------------------------------ */
-/*  Global state                                                      */
-/* ------------------------------------------------------------------ */
 struct bmi3_dev bmi_dev;
 bmp280_hal_t bmp_ctx;
 static uint8_t bmi_initialized = 0;
@@ -32,9 +16,6 @@ static uint8_t bmp_enabled = 0;
 
 stream_state_t g_stream = {0};
 
-/* ------------------------------------------------------------------ */
-/*  Initialisation helpers (called from main.c)                       */
-/* ------------------------------------------------------------------ */
 void imu_hal_init(void)
 {
     int8_t rslt;
@@ -55,24 +36,13 @@ void imu_hal_init(void)
 
     printf("[BMI] found chip_id=0x%02X\r\n", bmi_dev.chip_id);
 
-    struct bmi3_sens_config config[2];
-    config[0].type = BMI323_ACCEL;
-    config[1].type = BMI323_GYRO;
-    bmi323_get_sensor_config(config, 2, &bmi_dev);
-
-    config[0].cfg.acc.odr = BMI3_ACC_ODR_100HZ;
-    config[0].cfg.acc.range = BMI3_ACC_RANGE_2G;
-    config[0].cfg.acc.bwp = BMI3_ACC_BW_ODR_QUARTER;
-    config[0].cfg.acc.avg_num = BMI3_ACC_AVG1;
-    config[0].cfg.acc.acc_mode = BMI3_ACC_MODE_NORMAL;
-
-    config[1].cfg.gyr.odr = BMI3_GYR_ODR_100HZ;
-    config[1].cfg.gyr.range = BMI3_GYR_RANGE_2000DPS;
-    config[1].cfg.gyr.bwp = BMI3_GYR_BW_ODR_HALF;
-    config[1].cfg.gyr.gyr_mode = BMI3_GYR_MODE_NORMAL;
-    config[1].cfg.gyr.avg_num = BMI3_GYR_AVG1;
-
-    bmi323_set_sensor_config(config, 2, &bmi_dev);
+    rslt = bmi323_set_accel_gyro_config(&bmi_dev,
+        BMI3_ACC_ODR_100HZ, BMI3_GYR_ODR_100HZ);
+    if (rslt != BMI3_OK)
+    {
+        printf("[BMI] config FAIL\r\n");
+        return;
+    }
 
     struct bmi3_accel_foc_g_value g_val = {0, 0, 1, 1};
     bmi323_perform_accel_foc(&g_val, &bmi_dev);
@@ -131,9 +101,6 @@ void bmp_hal_init(void)
     }
 }
 
-/* ------------------------------------------------------------------ */
-/*  Sample one line (used by STREAM and IMU ALL)                      */
-/* ------------------------------------------------------------------ */
 static void sample_and_print(uint64_t timestamp, uint32_t frame)
 {
     bmi3_raw_data_t raw;
@@ -142,12 +109,15 @@ static void sample_and_print(uint64_t timestamp, uint32_t frame)
 
     bmi3_read_all(&bmi_dev, &raw);
 
-    acc[0] = lsb_to_g(raw.acc_x, 2.0f, bmi_dev.resolution);
-    acc[1] = lsb_to_g(raw.acc_y, 2.0f, bmi_dev.resolution);
-    acc[2] = lsb_to_g(raw.acc_z, 2.0f, bmi_dev.resolution);
-    gyr[0] = lsb_to_dps(raw.gyr_x, 2000.0f, 16) - g_stream.gyr_bias_x * 2000.0f / 32768.0f;
-    gyr[1] = lsb_to_dps(raw.gyr_y, 2000.0f, 16) - g_stream.gyr_bias_y * 2000.0f / 32768.0f;
-    gyr[2] = lsb_to_dps(raw.gyr_z, 2000.0f, 16) - g_stream.gyr_bias_z * 2000.0f / 32768.0f;
+    acc[0] = bmi323_lsb_to_g(raw.acc_x, BMI323_DEFAULT_ACC_RANGE, bmi_dev.resolution);
+    acc[1] = bmi323_lsb_to_g(raw.acc_y, BMI323_DEFAULT_ACC_RANGE, bmi_dev.resolution);
+    acc[2] = bmi323_lsb_to_g(raw.acc_z, BMI323_DEFAULT_ACC_RANGE, bmi_dev.resolution);
+    gyr[0] = bmi323_lsb_to_dps(raw.gyr_x, BMI323_DEFAULT_GYR_RANGE, BMI323_SENSOR_BIT_WIDTH)
+           - g_stream.gyr_bias_x * BMI323_DEFAULT_GYR_RANGE / 32768.0f;
+    gyr[1] = bmi323_lsb_to_dps(raw.gyr_y, BMI323_DEFAULT_GYR_RANGE, BMI323_SENSOR_BIT_WIDTH)
+           - g_stream.gyr_bias_y * BMI323_DEFAULT_GYR_RANGE / 32768.0f;
+    gyr[2] = bmi323_lsb_to_dps(raw.gyr_z, BMI323_DEFAULT_GYR_RANGE, BMI323_SENSOR_BIT_WIDTH)
+           - g_stream.gyr_bias_z * BMI323_DEFAULT_GYR_RANGE / 32768.0f;
     temp_c = ((float)raw.temp / 512.0f) + 23.0f;
 
     if (bmp_enabled) {
@@ -166,9 +136,6 @@ static void sample_and_print(uint64_t timestamp, uint32_t frame)
            temp_c, pres, bmp_temp, alt);
 }
 
-/* ------------------------------------------------------------------ */
-/*  Individual sample commands                                        */
-/* ------------------------------------------------------------------ */
 static cmd_err_t cmd_imu_id(int argc, char **argv, cmd_io_t *io)
 {
     if (!bmi_initialized)
@@ -207,9 +174,9 @@ static cmd_err_t cmd_imu_acc(int argc, char **argv, cmd_io_t *io)
         uint64_t ts = dwt_timestamp_us();
         bmi3_raw_data_t raw;
         bmi3_read_all(&bmi_dev, &raw);
-        float ax = lsb_to_g(raw.acc_x, 2.0f, bmi_dev.resolution);
-        float ay = lsb_to_g(raw.acc_y, 2.0f, bmi_dev.resolution);
-        float az = lsb_to_g(raw.acc_z, 2.0f, bmi_dev.resolution);
+        float ax = bmi323_lsb_to_g(raw.acc_x, BMI323_DEFAULT_ACC_RANGE, bmi_dev.resolution);
+        float ay = bmi323_lsb_to_g(raw.acc_y, BMI323_DEFAULT_ACC_RANGE, bmi_dev.resolution);
+        float az = bmi323_lsb_to_g(raw.acc_z, BMI323_DEFAULT_ACC_RANGE, bmi_dev.resolution);
         char line[80];
         int ll = snprintf(line, sizeof(line), "%u,%llu,%.3f,%.3f,%.3f\r\n", i, (unsigned long long)ts, ax, ay, az);
         io->write((const uint8_t *)line, ll);
@@ -242,9 +209,9 @@ static cmd_err_t cmd_imu_gyro(int argc, char **argv, cmd_io_t *io)
         uint64_t ts = dwt_timestamp_us();
         bmi3_raw_data_t raw;
         bmi3_read_all(&bmi_dev, &raw);
-        float gx = lsb_to_dps(raw.gyr_x, 2000.0f, 16);
-        float gy = lsb_to_dps(raw.gyr_y, 2000.0f, 16);
-        float gz = lsb_to_dps(raw.gyr_z, 2000.0f, 16);
+        float gx = bmi323_lsb_to_dps(raw.gyr_x, BMI323_DEFAULT_GYR_RANGE, BMI323_SENSOR_BIT_WIDTH);
+        float gy = bmi323_lsb_to_dps(raw.gyr_y, BMI323_DEFAULT_GYR_RANGE, BMI323_SENSOR_BIT_WIDTH);
+        float gz = bmi323_lsb_to_dps(raw.gyr_z, BMI323_DEFAULT_GYR_RANGE, BMI323_SENSOR_BIT_WIDTH);
         char line[80];
         int ll = snprintf(line, sizeof(line), "%u,%llu,%.2f,%.2f,%.2f\r\n", i, (unsigned long long)ts, gx, gy, gz);
         io->write((const uint8_t *)line, ll);
@@ -280,9 +247,6 @@ static cmd_err_t cmd_imu_all(int argc, char **argv, cmd_io_t *io)
     return CMD_OK;
 }
 
-/* ------------------------------------------------------------------ */
-/*  IMU main dispatcher                                               */
-/* ------------------------------------------------------------------ */
 cmd_err_t cmd_imu(int argc, char **argv, cmd_io_t *io)
 {
     if (argc < 2)
@@ -304,9 +268,6 @@ cmd_err_t cmd_imu(int argc, char **argv, cmd_io_t *io)
     return CMD_ERR_ARGS;
 }
 
-/* ------------------------------------------------------------------ */
-/*  BMP280 commands                                                   */
-/* ------------------------------------------------------------------ */
 cmd_err_t cmd_bmp(int argc, char **argv, cmd_io_t *io)
 {
     if (!bmp_enabled)
@@ -340,9 +301,6 @@ cmd_err_t cmd_bmp(int argc, char **argv, cmd_io_t *io)
     return CMD_OK;
 }
 
-/* ------------------------------------------------------------------ */
-/*  STREAM / STOP                                                     */
-/* ------------------------------------------------------------------ */
 cmd_err_t cmd_stream(int argc, char **argv, cmd_io_t *io)
 {
     if (!bmi_initialized)
@@ -382,9 +340,6 @@ cmd_err_t cmd_stop(int argc, char **argv, cmd_io_t *io)
     return CMD_OK;
 }
 
-/* ------------------------------------------------------------------ */
-/*  Background poller — call from main loop                          */
-/* ------------------------------------------------------------------ */
 void stream_poll(void)
 {
     if (!g_stream.active)

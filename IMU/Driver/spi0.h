@@ -10,9 +10,9 @@
 #define SPI0_MISO_PIN   BOARD_SPI0_MISO_PIN
 #define SPI0_MOSI_PIN   BOARD_SPI0_MOSI_PIN
 
+extern mutex_t spi_mtx;
+
 void    spi0_init(void);
 void    spi0_cs_low(void);
 void    spi0_cs_high(void);
 uint8_t spi0_tx_rx_byte(uint8_t data);
-
-extern mutex_t spi_mtx;
