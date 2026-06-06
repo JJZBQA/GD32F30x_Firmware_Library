@@ -13,6 +13,8 @@
 extern mutex_t spi_mtx;
 
 void    spi0_init(void);
+void    spi0_lock_bus(void);
+void    spi0_unlock_bus(void);
 void    spi0_cs_low(void);
 void    spi0_cs_high(void);
 uint8_t spi0_tx_rx_byte(uint8_t data);

@@ -51,7 +51,7 @@ int8_t bmi3_interface_init(struct bmi3_dev *dev, int8_t intf)
     {
         if (intf == BMI3_SPI_INTF)
         {
-            spi0_init();
+            // spi0_init();
             dev_addr = 0;
             dev->read = bmi3_spi_read;
             dev->write = bmi3_spi_write;
@@ -154,6 +154,32 @@ int8_t bmi323_set_accel_gyro_config(struct bmi3_dev *dev,
 
     config[1].cfg.gyr.odr = gyr_odr;
     config[1].cfg.gyr.range = BMI3_GYR_RANGE_2000DPS;
+    config[1].cfg.gyr.bwp = BMI3_GYR_BW_ODR_HALF;
+    config[1].cfg.gyr.gyr_mode = BMI3_GYR_MODE_NORMAL;
+    config[1].cfg.gyr.avg_num = BMI3_GYR_AVG1;
+
+    return bmi323_set_sensor_config(config, 2, dev);
+}
+
+int8_t bmi323_set_accel_gyro_config_ranged(struct bmi3_dev *dev,
+    uint8_t acc_odr, uint8_t gyr_odr, uint8_t acc_range, uint8_t gyr_range)
+{
+    int8_t rslt;
+    struct bmi3_sens_config config[2] = {{0}};
+    config[0].type = BMI323_ACCEL;
+    config[1].type = BMI323_GYRO;
+
+    rslt = bmi323_get_sensor_config(config, 2, dev);
+    if (rslt != BMI323_OK) return rslt;
+
+    config[0].cfg.acc.odr = acc_odr;
+    config[0].cfg.acc.range = acc_range;
+    config[0].cfg.acc.bwp = BMI3_ACC_BW_ODR_QUARTER;
+    config[0].cfg.acc.avg_num = BMI3_ACC_AVG1;
+    config[0].cfg.acc.acc_mode = BMI3_ACC_MODE_NORMAL;
+
+    config[1].cfg.gyr.odr = gyr_odr;
+    config[1].cfg.gyr.range = gyr_range;
     config[1].cfg.gyr.bwp = BMI3_GYR_BW_ODR_HALF;
     config[1].cfg.gyr.gyr_mode = BMI3_GYR_MODE_NORMAL;
     config[1].cfg.gyr.avg_num = BMI3_GYR_AVG1;

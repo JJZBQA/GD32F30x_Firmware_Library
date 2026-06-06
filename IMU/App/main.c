@@ -4,6 +4,7 @@
 #include "app_led.h"
 #include "main_threads.h"
 #include "systick.h"
+#include "spi0.h"
 #include "core_debug.h"
 #include <stdio.h>
 
@@ -20,6 +21,7 @@ int main(void)
     printf("========================================\r\n\r\n");
 
     systick_config();
+    spi0_init();  // 先初始化SPI
 
     printf("[main] starting ChibiOS kernel...\r\n");
     chSysInit();
@@ -27,10 +29,8 @@ int main(void)
 
     chThdCreateStatic(wa_blink, sizeof(wa_blink), NORMALPRIO + 1,
                       blink_print_thread, NULL);
-    // chThdCreateStatic(wa_bmp280, sizeof(wa_bmp280), NORMALPRIO,
-    //                   bmp280_thread, NULL);
-    chThdCreateStatic(wa_bmi323, sizeof(wa_bmi323), NORMALPRIO+1,
-                      bmi323_thread, NULL);
+    chThdCreateStatic(wa_fusion, sizeof(wa_fusion), NORMALPRIO + 1,
+                      sensor_fusion_thread, NULL);
 
     while (true)
     {

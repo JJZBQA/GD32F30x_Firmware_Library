@@ -130,8 +130,8 @@ void bmi323_thread(void *arg)
     uint32_t iter = 0;
 
     printf("\r\n[bmi323] EKF @ 200Hz\r\n");
-    printf("  Roll(°)   Pitch(°)    Yaw(°)   |  AccX(g)  AccY(g)  AccZ(g)  |  GyrX(d/s) GyrY(d/s) GyrZ(d/s)\r\n");
-    printf("-----------------------------------------------------------------------------------------------\r\n");
+    printf("  Roll(°)   Pitch(°)    Yaw(°)   Tilt(°)  |  AccX(g)  AccY(g)  AccZ(g)  |  GyrX(d/s) GyrY(d/s) GyrZ(d/s)\r\n");
+    printf("-------------------------------------------------------------------------------------------------------\r\n");
 
     systime_t wake_time = chVTGetSystemTimeX();
 
@@ -167,17 +167,17 @@ void bmi323_thread(void *arg)
 
         float roll, pitch, yaw;
         attitude_ekf_get_euler(&ekf, &roll, &pitch, &yaw);
+        float cos_tilt = ekf.q[0]*ekf.q[0] - ekf.q[1]*ekf.q[1]
+                       - ekf.q[2]*ekf.q[2] + ekf.q[3]*ekf.q[3];
+        if (cos_tilt > 1.0f) cos_tilt = 1.0f;
+        if (cos_tilt < -1.0f) cos_tilt = -1.0f;
+        float tilt_deg = acosf(cos_tilt) * 57.29578f;
 
-        if (iter % PRINT_DIVIDER == 0)
-        {
-            printf(" %+7.2f,%+7.2f,%+8.2f\r\n",
-                   roll * 57.29578f, pitch * 57.29578f, yaw * 57.29578f);
-
-            // printf(" %+7.2f,%+7.2f,%+8.2f, %+6.3f, %+6.3f, %+6.3f, %+7.2f, %+7.2f, %+7.2f\r\n",
-            //        roll * 57.29578f, pitch * 57.29578f, yaw * 57.29578f,
-            //        acc_x, acc_y, acc_z,
-            //        gyr_x * 57.29578f, gyr_y * 57.29578f, gyr_z * 57.29578f);
-        }
+        // if (iter % PRINT_DIVIDER == 0)
+        // {
+        //     printf(" %+7.2f,%+7.2f,%+8.2f,%+8.2f\r\n",
+        //            roll * 57.29578f, pitch * 57.29578f, yaw * 57.29578f, tilt_deg);
+        // }
         iter++;
         chThdSleepUntilWindowed(wake_time, wake_time + TIME_MS2I(BMI323_LOOP_MS));
     }

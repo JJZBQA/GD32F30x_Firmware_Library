@@ -3,7 +3,7 @@
 #include "cmd_imu.h"
 #include "bmi323.h"
 #include "bmi323_hal.h"
-#include "hw_i2c.h"
+#include "spi0.h"
 #include "altitude.h"
 #include "systick.h"
 #include "core_debug.h"
@@ -71,33 +71,14 @@ void imu_hal_init(void)
 
 void bmp_hal_init(void)
 {
-    uint8_t found[127], count = 0;
-    hw_i2c_init();
-    delay_1ms(10);
-    hw_i2c_scan(found, &count);
+    spi0_init();
 
-    uint8_t addr = 0;
-    for (uint8_t i = 0; i < count; i++)
-    {
-        uint8_t id;
-        if (hw_i2c_bus_read(found[i], 0xD0, &id, 1) == 0 && id == 0x58)
-        {
-            addr = found[i];
-            break;
-        }
-    }
-
-    if (addr == 0)
-    {
-        printf("[BMP] not found on I2C bus\r\n");
-        return;
-    }
-
-    if (bmp280_hal_init(&bmp_ctx, addr) == 0)
+    if (bmp280_hal_init(&bmp_ctx) == 0)
     {
         bmp_enabled = 1;
         delay_1ms(50);
         bmp280_hal_set_ref(&bmp_ctx);
+        printf("[BMP] SPI init OK\r\n");
     }
 }
 

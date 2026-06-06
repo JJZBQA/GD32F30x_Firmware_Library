@@ -552,9 +552,19 @@
               <FilePath>..\Lib\attitude_ekf.c</FilePath>
             </File>
             <File>
-              <FileName>bmi323_thread.c</FileName>
+              <FileName>sensor_fusion.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\App\bmi323_thread.c</FilePath>
+              <FilePath>..\App\sensor_fusion.c</FilePath>
+            </File>
+            <File>
+              <FileName>hp206_hw_i2c.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Driver\hp206_hw_i2c.c</FilePath>
+            </File>
+            <File>
+              <FileName>hp206w_thread.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\App\hp206w_thread.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -1363,9 +1373,19 @@
               <FilePath>..\Lib\attitude_ekf.c</FilePath>
             </File>
             <File>
-              <FileName>bmi323_thread.c</FileName>
+              <FileName>sensor_fusion.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\App\bmi323_thread.c</FilePath>
+              <FilePath>..\App\sensor_fusion.c</FilePath>
+            </File>
+            <File>
+              <FileName>hp206_hw_i2c.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Driver\hp206_hw_i2c.c</FilePath>
+            </File>
+            <File>
+              <FileName>hp206w_thread.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\App\hp206w_thread.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -2176,9 +2196,19 @@
               <FilePath>..\Lib\attitude_ekf.c</FilePath>
             </File>
             <File>
-              <FileName>bmi323_thread.c</FileName>
+              <FileName>sensor_fusion.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\App\bmi323_thread.c</FilePath>
+              <FilePath>..\App\sensor_fusion.c</FilePath>
+            </File>
+            <File>
+              <FileName>hp206_hw_i2c.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Driver\hp206_hw_i2c.c</FilePath>
+            </File>
+            <File>
+              <FileName>hp206w_thread.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\App\hp206w_thread.c</FilePath>
             </File>
           </Files>
         </Group>

@@ -31,7 +31,11 @@ extern "C" {
 #define BOARD_SPI0_MISO_PIN         GPIO_PIN_6
 #define BOARD_SPI0_MOSI_PIN         GPIO_PIN_7
 
-/* I2C0 (HW): BMP280 on PB6(SCL) PB7(SDA) */
+/* BMP280 SPI CS on PA8 (shared SPI0 bus with BMI323) */
+#define BMP280_CS_PIN               GPIO_PIN_8
+#define BMP280_CS_PORT              GPIOA
+
+/* I2C0 (HW): PB6(SCL) PB7(SDA) */
 #define BOARD_I2C0_PORT             GPIOB
 #define BOARD_I2C0_CLK              RCU_GPIOB
 #define BOARD_I2C0_SCL_PIN          GPIO_PIN_6

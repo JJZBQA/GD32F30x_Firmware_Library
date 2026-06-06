@@ -20,6 +20,8 @@ int8_t bmi3_read_all(struct bmi3_dev *dev, bmi3_raw_data_t *out);
 
 int8_t bmi323_set_accel_gyro_config(struct bmi3_dev *dev,
          uint8_t acc_odr, uint8_t gyr_odr);
+int8_t bmi323_set_accel_gyro_config_ranged(struct bmi3_dev *dev,
+         uint8_t acc_odr, uint8_t gyr_odr, uint8_t acc_range, uint8_t gyr_range);
 float bmi323_lsb_to_g(int16_t val, float g_range, uint8_t bit_width);
 float bmi323_lsb_to_dps(int16_t val, float dps_range, uint8_t bit_width);
 float bmi323_lsb_to_radps(int16_t val, float dps_range, uint8_t bit_width);

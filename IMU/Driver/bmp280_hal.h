@@ -9,6 +9,8 @@ typedef struct {
     uint8_t initialized;
 } bmp280_hal_t;
 
-int8_t bmp280_hal_init(bmp280_hal_t *ctx, uint8_t i2c_addr);
+int8_t bmp280_hal_init(bmp280_hal_t *ctx);
+int8_t bmp280_hal_init_fusion(bmp280_hal_t *ctx);
 int8_t bmp280_hal_read(bmp280_hal_t *ctx, float *pressure_hpa, float *temp_c);
+int8_t bmp280_hal_read_status(bmp280_hal_t *ctx, uint8_t *status);
 int8_t bmp280_hal_set_ref(bmp280_hal_t *ctx);
