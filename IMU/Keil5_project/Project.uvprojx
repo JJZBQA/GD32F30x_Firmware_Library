@@ -2096,6 +2096,11 @@
               <FilePath>..\..\chibios\os\rt\src\chregistry.c</FilePath>
             </File>
             <File>
+              <FileName>chsem.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\chibios\os\rt\src\chsem.c</FilePath>
+            </File>
+            <File>
               <FileName>systick.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Lib\systick.c</FilePath>
@@ -2209,6 +2214,26 @@
               <FileName>hp206w_thread.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\App\hp206w_thread.c</FilePath>
+            </File>
+            <File>
+              <FileName>attitude_eskf.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Lib\attitude_eskf.c</FilePath>
+            </File>
+            <File>
+              <FileName>timer5.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Driver\timer5.c</FilePath>
+            </File>
+            <File>
+              <FileName>sensor_fusion_eskf.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\App\sensor_fusion_eskf.c</FilePath>
+            </File>
+            <File>
+              <FileName>imu_print.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\App\imu_print.c</FilePath>
             </File>
           </Files>
         </Group>

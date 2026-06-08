@@ -21,7 +21,7 @@ int main(void)
     printf("========================================\r\n\r\n");
 
     systick_config();
-    spi0_init();  // 先初始化SPI
+    spi0_init();
 
     printf("[main] starting ChibiOS kernel...\r\n");
     chSysInit();
@@ -29,8 +29,10 @@ int main(void)
 
     chThdCreateStatic(wa_blink, sizeof(wa_blink), NORMALPRIO + 1,
                       blink_print_thread, NULL);
-    chThdCreateStatic(wa_fusion, sizeof(wa_fusion), NORMALPRIO + 1,
-                      sensor_fusion_thread, NULL);
+    chThdCreateStatic(wa_imu_print, sizeof(wa_imu_print), NORMALPRIO + 2,
+                      imu_print_thread, NULL);
+    chThdCreateStatic(wa_fusion_eskf, sizeof(wa_fusion_eskf), NORMALPRIO + 3,
+                      sensor_fusion_eskf_thread, NULL);
 
     while (true)
     {

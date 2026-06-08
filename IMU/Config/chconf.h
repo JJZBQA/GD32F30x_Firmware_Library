@@ -25,7 +25,7 @@
 #define CH_CFG_USE_TIMESTAMP                   FALSE
 #define CH_CFG_USE_REGISTRY                    TRUE
 #define CH_CFG_USE_WAITEXIT                    FALSE
-#define CH_CFG_USE_SEMAPHORES                  FALSE
+#define CH_CFG_USE_SEMAPHORES                  TRUE
 #define CH_CFG_USE_SEMAPHORES_PRIORITY         FALSE
 #define CH_CFG_USE_MUTEXES                     TRUE
 #define CH_CFG_USE_MUTEXES_RECURSIVE           FALSE
