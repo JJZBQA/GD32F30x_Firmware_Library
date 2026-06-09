@@ -115,7 +115,8 @@ static void eskf_calibrate(void)
 
     printf("[eskf] calibration done (%d imu, %d baro samples)\r\n\r\n", imu_valid, baro_valid);
 }
-
+#include "timer5.h"
+#include "app_led.h"
 void sensor_fusion_eskf_thread(void *arg)
 {
     (void)arg;
@@ -168,18 +169,17 @@ void sensor_fusion_eskf_thread(void *arg)
     uint32_t static_cnt = 0;
     g_last_measuring = 1;
     systime_t wake_time = chVTGetSystemTimeX();
-
     while (true)
     {
         wake_time = chVTGetSystemTimeX();
-
+        led_toggle();
         chMtxLock(&g_fusion_mtx);
-        volatile uint32_t t0 = DWT->CYCCNT;
 
         if (cal_request)
         {
             chMtxUnlock(&g_fusion_mtx);
             eskf_calibrate();
+            wake_time = chVTGetSystemTimeX();  // 校准完成后，更新时间戳
             cal_request = false;
             chMtxLock(&g_fusion_mtx);
         }
@@ -281,11 +281,9 @@ void sensor_fusion_eskf_thread(void *arg)
             }
             g_last_measuring = measuring;
         }
-
-        volatile uint32_t t1 = DWT->CYCCNT;
-        g_fusion_out.loop_us = (t1 - t0) / 120U;
-
+        g_fusion_out.loop_us = 0;
         chMtxUnlock(&g_fusion_mtx);
+        led_toggle();
         chThdSleepUntilWindowed(wake_time, wake_time + TIME_MS2I(5));
     }
 }

@@ -13,8 +13,8 @@ void timer5_init(void)
 
     timer_parameter_struct cfg;
     timer_struct_para_init(&cfg);
-    cfg.prescaler = 599;
-    cfg.period    = 499;
+    cfg.prescaler = (600 ) - 1;
+    cfg.period = 499;
     timer_init(TIMER5, &cfg);
 
     nvic_irq_enable(TIMER5_IRQn, 4, 0);
@@ -26,7 +26,8 @@ void TIMER5_IRQHandler(void)
 {
     CH_IRQ_PROLOGUE();
     chSysLockFromISR();
-    if (timer_interrupt_flag_get(TIMER5, TIMER_INT_FLAG_UP)) {
+    if (timer_interrupt_flag_get(TIMER5, TIMER_INT_FLAG_UP))
+    {
         timer_interrupt_flag_clear(TIMER5, TIMER_INT_FLAG_UP);
         chSemSignalI(&fusion_timer_sem);
     }

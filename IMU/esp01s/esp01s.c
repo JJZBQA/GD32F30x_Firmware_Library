@@ -196,7 +196,7 @@ static void esp_usart_init(void)
     usart_interrupt_enable(ESP01S_USART, USART_INT_RBNE);
     usart_enable(ESP01S_USART);
 
-    nvic_irq_enable(ESP01S_IRQn, 1, 0);
+    nvic_irq_enable(ESP01S_IRQn, 4, 0);  // 4: priority, 0: subpriority ,必须要低于SysTick_IRQn
 }
 
 static void esp_reset(void)

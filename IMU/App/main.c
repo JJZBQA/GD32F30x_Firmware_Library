@@ -10,7 +10,6 @@
 
 int main(void)
 {
-    dwt_init();
     board_dbg_uart_init();
     led_init();
 
@@ -20,17 +19,15 @@ int main(void)
     printf("  CPU:    Cortex-M4F @ %u Hz\r\n", rcu_clock_freq_get(CK_SYS));
     printf("========================================\r\n\r\n");
 
-    spi0_init();
-
     printf("[main] starting ChibiOS kernel...\r\n");
     chSysInit();
+    spi0_init();
     systick_config();
     board_print_init();
     printf("[main] kernel started, creating threads...\r\n");
-
-    chThdCreateStatic(wa_blink, sizeof(wa_blink), NORMALPRIO + 1,
-                      blink_print_thread, NULL);
-    chThdCreateStatic(wa_imu_print, sizeof(wa_imu_print), NORMALPRIO + 2,
+    // chThdCreateStatic(wa_blink, sizeof(wa_blink), NORMALPRIO + 1,
+    //                   blink_print_thread, NULL);
+    chThdCreateStatic(wa_imu_print, sizeof(wa_imu_print), NORMALPRIO,
                       imu_print_thread, NULL);
     chThdCreateStatic(wa_fusion_eskf, sizeof(wa_fusion_eskf), NORMALPRIO + 3,
                       sensor_fusion_eskf_thread, NULL);
