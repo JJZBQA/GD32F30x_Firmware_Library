@@ -36,15 +36,105 @@ OF SUCH DAMAGE.
 #include <stdio.h>
 #include "ch.h"
 
-
+static volatile uint32_t fault_sp;
 
 static void fault_dump(const char *name)
 {
+    uint32_t hfsr = SCB->HFSR;
+    uint32_t cfsr = SCB->CFSR;
+    uint32_t afsr = *(volatile uint32_t *)(0xE000ED3CUL);
+    uint32_t *sp_ptr = (uint32_t *)fault_sp;
+    uint32_t stacked_pc = sp_ptr[6];
+    uint32_t stacked_lr = sp_ptr[5];
 
     printf("\r\n=== %s ===\r\n", name);
+    printf("  HFSR: 0x%08X  AFSR: 0x%08X\r\n", (unsigned)hfsr, (unsigned)afsr);
+    printf("  CFSR: 0x%08X\r\n", (unsigned)cfsr);
 
+    if (cfsr & (1U << 0))  printf("  MMFSR: IACCVIOL\r\n");
+    if (cfsr & (1U << 1))  printf("  MMFSR: DACCVIOL\r\n");
+    if (cfsr & (1U << 3))  printf("  MMFSR: MUNSTKERR\r\n");
+    if (cfsr & (1U << 4))  printf("  MMFSR: MSTKERR\r\n");
+    if (cfsr & (1U << 7))  printf("  MMFAR: 0x%08X\r\n", (unsigned)SCB->MMFAR);
+    if (cfsr & (1U << 8))  printf("  BFSR:  IBUSERR\r\n");
+    if (cfsr & (1U << 9))  printf("  BFSR:  PRECISERR\r\n");
+    if (cfsr & (1U << 10)) printf("  BFSR:  IMPRECISERR\r\n");
+    if (cfsr & (1U << 11)) printf("  BFSR:  UNSTKERR\r\n");
+    if (cfsr & (1U << 12)) printf("  BFSR:  STKERR\r\n");
+    if (cfsr & (1U << 15)) printf("  BFAR:  0x%08X\r\n", (unsigned)SCB->BFAR);
+    if (cfsr & (1U << 16)) printf("  UFSR:  UNDEFINSTR\r\n");
+    if (cfsr & (1U << 17)) printf("  UFSR:  INVSTATE\r\n");
+    if (cfsr & (1U << 18)) printf("  UFSR:  INVPC\r\n");
+    if (cfsr & (1U << 19)) printf("  UFSR:  NOCP\r\n");
+    if (cfsr & (1U << 24)) printf("  UFSR:  UNALIGNED\r\n");
+    if (cfsr & (1U << 25)) printf("  UFSR:  DIVBYZERO\r\n");
+
+    if (afsr) {
+        printf("  AFSR: 0x%08X\r\n", (unsigned)afsr);
+        if (afsr & (1U << 0))  printf("  AFSR: AUXFAULT event (AXIM/ITCM/DTCM)\r\n");
+        if (afsr & (1U << 1))  printf("  AFSR: Async fault on TCM (AHB-Lite master)\r\n");
+        if (afsr & (1U << 2))  printf("  AFSR: Sync error on AHB (AHBP)\r\n");
+        if (afsr & (1U << 3))  printf("  AFSR: Sync error on PPB (PPB)\r\n");
+    }
+
+    printf("\r\n  ExcFrame @ 0x%08X\r\n", (unsigned)fault_sp);
+    printf("  R0:  0x%08X  R1:  0x%08X\r\n", (unsigned)sp_ptr[0], (unsigned)sp_ptr[1]);
+    printf("  R2:  0x%08X  R3:  0x%08X\r\n", (unsigned)sp_ptr[2], (unsigned)sp_ptr[3]);
+    printf("  R12: 0x%08X  LR:  0x%08X\r\n", (unsigned)sp_ptr[4], (unsigned)stacked_lr);
+    printf("  PC:  0x%08X  PSR: 0x%08X\r\n", (unsigned)stacked_pc, (unsigned)sp_ptr[7]);
+
+    printf("\r\n  MSP: 0x%08X  PSP: 0x%08X\r\n",
+           (unsigned)__get_MSP(), (unsigned)__get_PSP());
+
+    uint32_t icsr = *(volatile uint32_t *)0xE000ED04UL;
+    printf("  ICSR: 0x%08X", (unsigned)icsr);
+    if (icsr & 0x000000FFUL) printf(" (VECTACTIVE=%lu)", (unsigned long)(icsr & 0x1FFUL));
+    printf("\r\n");
+
+    uint32_t shcsr = *(volatile uint32_t *)0xE000ED24UL;
+    printf("  SHCSR: 0x%08X\r\n", (unsigned)shcsr);
+
+    printf("\r\n");
+    printf("  Code @ PC-8:\r\n");
+    const uint16_t *pc_region = (const uint16_t *)((stacked_pc - 8) & ~1U);
+    for (int i = 0; i < 8; i++) {
+        printf("    %08X: %04X %04X\r\n",
+               (unsigned)(uintptr_t)(pc_region + i * 2),
+               (unsigned)pc_region[i * 2],
+               (unsigned)pc_region[i * 2 + 1]);
+    }
+
+    printf("  Stack @ SP-16:\r\n");
+    const uint32_t *stack_region = (const uint32_t *)((fault_sp - 16) & ~3U);
+    for (int i = 0; i < 8; i++) {
+        printf("    %08X: %08X %08X\r\n",
+               (unsigned)(uintptr_t)(stack_region + i * 2),
+               (unsigned)stack_region[i * 2],
+               (unsigned)stack_region[i * 2 + 1]);
+    }
 
     printf("=== END %s ===\r\n", name);
+}
+
+__attribute__((naked))
+void HardFault_Handler(void)
+{
+    __asm volatile(
+        "tst lr, #4       \n"
+        "ite eq           \n"
+        "mrseq r0, msp    \n"
+        "mrsne r0, psp    \n"
+        "ldr r1, =fault_sp\n"
+        "str r0, [r1]     \n"
+        "b fault_dump_hf  \n"
+    );
+}
+
+void fault_dump_hf(void)
+{
+    fault_dump("HARDFAULT");
+    while (1)
+        ;
 }
 
 /*!
@@ -55,19 +145,6 @@ static void fault_dump(const char *name)
 */
 void NMI_Handler(void)
 {
-}
-
-/*!
-    \brief      this function handles HardFault exception
-    \param[in]  none
-    \param[out] none
-    \retval     none
-*/
-void HardFault_Handler(void)
-{
-    fault_dump("HARDFAULT");
-    while (1)
-        ;
 }
 
 /*!

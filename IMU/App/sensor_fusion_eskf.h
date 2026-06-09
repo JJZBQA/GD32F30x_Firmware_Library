@@ -1,8 +1,9 @@
 #pragma once
 #include <stdint.h>
 #include <stdbool.h>
+#include "ch.h"
 
-#define ESKF_DT                   0.0025f
+#define ESKF_DT                   0.005f
 #define ESKF_CALIB_SAMPLES        400
 #define ESKF_CALIB_DISCARD        80
 
@@ -18,8 +19,6 @@
 #define STATIC_AZ_THRESH          0.2f
 #define STATIC_GYR_THRESH         0.05f
 #define STATIC_COUNT_THRESH       40
-#define STATIC_VZ_DECAY           0.9899f
-#define STATIC_VZ_DEADBAND        0.001f
 
 #define BARO_SCALE                44330.0f
 #define BARO_EXPONENT             0.190295f
@@ -43,9 +42,11 @@ typedef struct {
     float g_ref;
     bool is_static;
     bool baro_updated;
+    uint32_t loop_us;
 } fusion_output_t;
 
 extern fusion_output_t g_fusion_out;
+extern mutex_t g_fusion_mtx;
 
 void sensor_fusion_eskf_thread(void *arg);
 void fusion_eskf_request_calibrate(void);

@@ -10,7 +10,7 @@ void systick_config(void)
     if (SysTick_Config(SystemCoreClock / 1000U)) {
         while (1) { }
     }
-    NVIC_SetPriority(SysTick_IRQn, 0x00U);
+    NVIC_SetPriority(SysTick_IRQn, 12U);
 }
 
 void delay_1ms(uint32_t count)

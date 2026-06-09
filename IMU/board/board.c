@@ -1,5 +1,9 @@
 #include "board.h"
+#include "ch.h"
+#include "gd32f30x_usart.h"
 #include <stdio.h>
+
+static mutex_t print_mtx;
 
 /* ====================== LED ====================== */
 
@@ -17,7 +21,22 @@ void board_led_on(void)
 
 void board_led_off(void)
 {
-    GPIO_BOP(LED_GPIO_PORT) = LED_PIN;
+    GPIO_BC(LED_GPIO_PORT) = LED_PIN;
+}
+
+void board_print_init(void)
+{
+    chMtxObjectInit(&print_mtx);
+}
+
+void board_print_lock(void)
+{
+    chMtxLock(&print_mtx);
+}
+
+void board_print_unlock(void)
+{
+    chMtxUnlock(&print_mtx);
 }
 
 void board_led_toggle(void)
@@ -41,6 +60,8 @@ void board_dbg_uart_init(void)
     usart_receive_config(BOARD_DBG_UART, USART_RECEIVE_ENABLE);
     usart_transmit_config(BOARD_DBG_UART, USART_TRANSMIT_ENABLE);
     usart_enable(BOARD_DBG_UART);
+
+    USART_CTL0(BOARD_DBG_UART) |= USART_CTL0_UEN | USART_CTL0_TEN | USART_CTL0_REN;
 }
 
 /* ====================== printf retarget ====================== */

@@ -57,6 +57,9 @@ void board_led_toggle(void);
 /* ====================== UART API ====================== */
 
 void board_dbg_uart_init(void);
+void board_print_init(void);
+void board_print_lock(void);
+void board_print_unlock(void);
 
 #ifdef __cplusplus
 }

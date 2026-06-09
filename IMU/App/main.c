@@ -20,11 +20,12 @@ int main(void)
     printf("  CPU:    Cortex-M4F @ %u Hz\r\n", rcu_clock_freq_get(CK_SYS));
     printf("========================================\r\n\r\n");
 
-    systick_config();
     spi0_init();
 
     printf("[main] starting ChibiOS kernel...\r\n");
     chSysInit();
+    systick_config();
+    board_print_init();
     printf("[main] kernel started, creating threads...\r\n");
 
     chThdCreateStatic(wa_blink, sizeof(wa_blink), NORMALPRIO + 1,

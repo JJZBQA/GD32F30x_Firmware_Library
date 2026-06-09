@@ -4,7 +4,7 @@
 #include "bmi323_hal.h"
 #include "bmp280_hal.h"
 #include "spi0.h"
-#include "timer5.h"
+
 #include "attitude_eskf.h"
 #include "board/board.h"
 #include "sensor_fusion_eskf.h"
@@ -12,6 +12,7 @@
 #include <math.h>
 
 fusion_output_t g_fusion_out = {0};
+MUTEX_DECL(g_fusion_mtx);
 
 static struct bmi3_dev g_bmi_dev;
 static bmp280_hal_t g_bmp_ctx;
@@ -138,7 +139,7 @@ void sensor_fusion_eskf_thread(void *arg)
     printf("[eskf] BMI323 chip_id=0x%02X\r\n", g_bmi_dev.chip_id);
 
     rslt = bmi323_set_accel_gyro_config_ranged(&g_bmi_dev,
-                                               BMI3_ACC_ODR_400HZ, BMI3_GYR_ODR_400HZ,
+                                               BMI3_ACC_ODR_200HZ, BMI3_GYR_ODR_200HZ,
                                                BMI3_ACC_RANGE_4G, BMI3_GYR_RANGE_500DPS);
     if (rslt != BMI323_OK)
     {
@@ -166,23 +167,30 @@ void sensor_fusion_eskf_thread(void *arg)
     bmi3_raw_data_t raw;
     uint32_t static_cnt = 0;
     g_last_measuring = 1;
-    printf("[eskf] 400Hz loop started (ISR-driven, TIMER5)\r\n\r\n");
-
-    timer5_init();  //初始化定时器5，用于400Hz循环
+    systime_t wake_time = chVTGetSystemTimeX();
 
     while (true)
     {
-        chSemWait(&fusion_timer_sem);
+        wake_time = chVTGetSystemTimeX();
+
+        chMtxLock(&g_fusion_mtx);
+        volatile uint32_t t0 = DWT->CYCCNT;
 
         if (cal_request)
         {
+            chMtxUnlock(&g_fusion_mtx);
             eskf_calibrate();
             cal_request = false;
+            chMtxLock(&g_fusion_mtx);
         }
 
         rslt = bmi3_read_all(&g_bmi_dev, &raw);
         if (rslt != BMI3_OK)
+        {
+            chMtxUnlock(&g_fusion_mtx);
+            chThdSleepUntilWindowed(wake_time, wake_time + TIME_MS2I(5));
             continue;
+        }
 
         float acc_x = bmi323_lsb_to_g(raw.acc_x, ESKF_ACC_RANGE, BMI323_SENSOR_BIT_WIDTH);
         float acc_y = bmi323_lsb_to_g(raw.acc_y, ESKF_ACC_RANGE, BMI323_SENSOR_BIT_WIDTH);
@@ -246,9 +254,7 @@ void sensor_fusion_eskf_thread(void *arg)
 
         if (g_fusion_out.is_static)
         {
-            g_eskf.vz *= STATIC_VZ_DECAY;
-            if (fabsf(g_eskf.vz) < STATIC_VZ_DEADBAND)
-                g_eskf.vz = 0.0f;
+            eskf_update_zupt(&g_eskf, 0.0001f);
         }
 
         g_fusion_out.baro_updated = false;
@@ -259,7 +265,7 @@ void sensor_fusion_eskf_thread(void *arg)
             if (measuring == 0 && g_last_measuring == 1)
             {
                 float pres, temp;
-                if (bmp280_hal_read(&g_bmp_ctx, &pres, &temp) == 0)
+                if (bmp280_hal_read(&g_bmp_ctx, &pres, &temp) == 0 && g_P_ref > 1.0f && pres > 1.0f)
                 {
                     float z_baro = pressure_to_altitude(pres, g_P_ref);
                     g_fusion_out.pressure_hpa = pres;
@@ -275,5 +281,11 @@ void sensor_fusion_eskf_thread(void *arg)
             }
             g_last_measuring = measuring;
         }
+
+        volatile uint32_t t1 = DWT->CYCCNT;
+        g_fusion_out.loop_us = (t1 - t0) / 120U;
+
+        chMtxUnlock(&g_fusion_mtx);
+        chThdSleepUntilWindowed(wake_time, wake_time + TIME_MS2I(5));
     }
 }

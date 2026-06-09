@@ -30,6 +30,7 @@ void eskf_update_accel(attitude_eskf_t *f,
     float ax, float ay, float az, float R);
 
 void eskf_update_baro(attitude_eskf_t *f, float z_baro, float R);
+void eskf_update_zupt(attitude_eskf_t *f, float R_noise);
 
 void eskf_get_euler(const attitude_eskf_t *f,
     float *roll, float *pitch, float *yaw);

@@ -76,7 +76,7 @@ static void nom_quat_inject(float q[4], float dtx, float dty, float dtz)
     float dq[4];
     quat_from_angvec(dtx, dty, dtz, dq);
     float tmp[4];
-    quat_mult(dq, q, tmp);
+    quat_mult(q, dq, tmp);
     float norm = sqrtf(tmp[0]*tmp[0]+tmp[1]*tmp[1]+tmp[2]*tmp[2]+tmp[3]*tmp[3]);
     if (norm > 1e-6f) { float inv=1.0f/norm; for(int i=0;i<4;i++) q[i]=tmp[i]*inv; }
 }
@@ -120,7 +120,7 @@ void eskf_predict(attitude_eskf_t *f,
     float dq[4];
     quat_from_angvec(wx*dt, wy*dt, wz*dt, dq);
     float tmp[4];
-    quat_mult(dq, f->q, tmp);
+    quat_mult(f->q, dq, tmp);
     float qnorm = sqrtf(tmp[0]*tmp[0]+tmp[1]*tmp[1]+tmp[2]*tmp[2]+tmp[3]*tmp[3]);
     if (qnorm > 1e-6f) { float inv=1.0f/qnorm; for(int i=0;i<4;i++) f->q[i]=tmp[i]*inv; }
 
@@ -154,7 +154,7 @@ void eskf_predict(attitude_eskf_t *f,
 
     F[4][0] = H_a_x * dt;
     F[4][1] = H_a_y * dt;
-    F[4][5] = dt;
+    F[4][5] = -dt;
 
     for (int i=0;i<ESKF_DIM;i++) F[i][i] += 1.0f;
 
@@ -295,6 +295,48 @@ void eskf_update_baro(attitude_eskf_t *f, float z_baro, float R_noise)
     for (int i=0;i<ESKF_DIM;i++) for(int j=0;j<ESKF_DIM;j++) f->P[i][j] = newP[i][j];
 
     for (int i=0;i<ESKF_DIM;i++) for(int j=i+1;j<ESKF_DIM;j++) {
+        float avg = (f->P[i][j] + f->P[j][i]) * 0.5f;
+        f->P[i][j] = avg; f->P[j][i] = avg;
+    }
+}
+
+void eskf_update_zupt(attitude_eskf_t *f, float R_noise)
+{
+    float y = 0.0f - f->vz;
+
+    float H[ESKF_DIM];
+    for (int i = 0; i < ESKF_DIM; i++) H[i] = 0.0f;
+    H[4] = 1.0f;
+
+    float HP[ESKF_DIM];
+    for (int i = 0; i < ESKF_DIM; i++) {
+        HP[i] = 0;
+        for (int k = 0; k < ESKF_DIM; k++) HP[i] += H[k] * f->P[k][i];
+    }
+
+    float S = R_noise;
+    for (int k = 0; k < ESKF_DIM; k++) S += HP[k] * H[k];
+
+    if (S < 1e-12f) return;
+
+    float K[ESKF_DIM];
+    for (int i = 0; i < ESKF_DIM; i++) K[i] = HP[i] / S;
+
+    float dx[ESKF_DIM];
+    for (int i = 0; i < ESKF_DIM; i++) dx[i] = K[i] * y;
+
+    nom_quat_inject(f->q, dx[0], dx[1], dx[2]);
+    f->z      += dx[3];
+    f->vz     += dx[4];
+    f->a_bias += dx[5];
+
+    float newP[ESKF_DIM][ESKF_DIM];
+    for (int i = 0; i < ESKF_DIM; i++) for (int j = 0; j < ESKF_DIM; j++) {
+        newP[i][j] = f->P[i][j] - K[i] * HP[j];
+    }
+    for (int i = 0; i < ESKF_DIM; i++) for (int j = 0; j < ESKF_DIM; j++) f->P[i][j] = newP[i][j];
+
+    for (int i = 0; i < ESKF_DIM; i++) for (int j = i + 1; j < ESKF_DIM; j++) {
         float avg = (f->P[i][j] + f->P[j][i]) * 0.5f;
         f->P[i][j] = avg; f->P[j][i] = avg;
     }

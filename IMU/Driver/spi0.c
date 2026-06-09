@@ -20,7 +20,7 @@ void spi0_init(void)
     spi_cfg.frame_size           = SPI_FRAMESIZE_8BIT;
     spi_cfg.clock_polarity_phase = SPI_CK_PL_LOW_PH_1EDGE;
     spi_cfg.nss                  = SPI_NSS_SOFT;
-    spi_cfg.prescale             = SPI_PSC_32;
+    spi_cfg.prescale             = SPI_PSC_16;
     spi_cfg.endian               = SPI_ENDIAN_MSB;
     spi_init(SPI0, &spi_cfg);
     spi_enable(SPI0);

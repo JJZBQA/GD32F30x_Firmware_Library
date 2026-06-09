@@ -14,10 +14,10 @@ void timer5_init(void)
     timer_parameter_struct cfg;
     timer_struct_para_init(&cfg);
     cfg.prescaler = 599;
-    cfg.period    = 249;
+    cfg.period    = 499;
     timer_init(TIMER5, &cfg);
 
-    nvic_irq_enable(TIMER5_IRQn, 0, 3);
+    nvic_irq_enable(TIMER5_IRQn, 4, 0);
     timer_interrupt_enable(TIMER5, TIMER_INT_UP);
     timer_enable(TIMER5);
 }
