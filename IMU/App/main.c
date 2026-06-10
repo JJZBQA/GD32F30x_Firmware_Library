@@ -3,9 +3,11 @@
 #include "board/board.h"
 #include "app_led.h"
 #include "main_threads.h"
+#include "flashdb_demo.h"
 #include "systick.h"
 #include "spi0.h"
 #include "core_debug.h"
+#include "flashdb_port.h"
 #include <stdio.h>
 
 int main(void)
@@ -23,14 +25,17 @@ int main(void)
     chSysInit();
     spi0_init();
     systick_config();
-    board_print_init();
     printf("[main] kernel started, creating threads...\r\n");
-    // chThdCreateStatic(wa_blink, sizeof(wa_blink), NORMALPRIO + 1,
-    //                   blink_print_thread, NULL);
-    chThdCreateStatic(wa_imu_print, sizeof(wa_imu_print), NORMALPRIO,
-                      imu_print_thread, NULL);
-    chThdCreateStatic(wa_fusion_eskf, sizeof(wa_fusion_eskf), NORMALPRIO + 3,
-                      sensor_fusion_eskf_thread, NULL);
+    flashdb_init();
+    printf("[main] FlashDB initialized\r\n");
+    chThdCreateStatic(wa_blink, sizeof(wa_blink), NORMALPRIO + 1,
+                      blink_print_thread, NULL);
+    // chThdCreateStatic(wa_imu_print, sizeof(wa_imu_print), NORMALPRIO,
+    //                   imu_print_thread, NULL);
+    // chThdCreateStatic(wa_fusion_eskf, sizeof(wa_fusion_eskf), NORMALPRIO + 3,
+    //                   sensor_fusion_eskf_thread, NULL);
+    chThdCreateStatic(wa_flashdb_demo, sizeof(wa_flashdb_demo), NORMALPRIO,
+                      flashdb_demo_thread, NULL);
 
     while (true)
     {

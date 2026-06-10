@@ -23,26 +23,11 @@ void imu_print_thread(void *arg)
         memcpy(&f, &g_fusion_out, sizeof(fusion_output_t));
         chMtxUnlock(&g_fusion_mtx);
 
-        // board_print_lock();
         printf("%.2f,%.2f,%.2f,%.1f,%.2f,%.2f,%.2f,%.1f,%.3f,%.4f,%.5f\r\n",
                f.roll_deg, f.pitch_deg, f.yaw_deg, f.tilt_deg,
                f.altitude, f.altitude_rel,
                f.pressure_hpa, f.temperature_c,
                f.az_earth, f.vz, f.a_bias);
-        // printf("%u,%.2f,%.2f,%.2f,%.1f,%.2f,%.2f,%.2f,%.1f,%.3f,%.4f,%.5f,"
-        //        "%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,"
-        //        "%.4f,%.4f,%.4f,%.4f,%d,%d,%u\r\n",
-        //        frame,
-        //        f.roll_deg, f.pitch_deg, f.yaw_deg, f.tilt_deg,
-        //        f.altitude, f.altitude_rel,
-        //        f.pressure_hpa, f.temperature_c,
-        //        f.az_earth, f.vz, f.a_bias,
-        //        f.acc_x, f.acc_y, f.acc_z,
-        //        f.gyr_x, f.gyr_y, f.gyr_z,
-        //        f.q[0], f.q[1], f.q[2], f.q[3],
-        //        f.is_static, f.baro_updated, f.loop_us);
-        // board_print_unlock();
-
         frame++;
     }
 }
