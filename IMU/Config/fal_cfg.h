@@ -16,4 +16,6 @@ extern const struct fal_flash_dev gd32_onchip_flash;
     {FAL_PART_MAGIC_WORD, "kvdb", "gd32_onchip", 0x0001E000, 8 * 1024, 0},             \
 }
 
+#define FAL_PRINTF(...) 
+
 #endif /* _FAL_CFG_H_ */
