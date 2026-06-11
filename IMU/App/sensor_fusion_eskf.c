@@ -208,7 +208,7 @@ void sensor_fusion_eskf_thread(void *arg)
         float acc_mag = sqrtf(acc_x * acc_x + acc_y * acc_y + acc_z * acc_z);
         if (fabsf(acc_mag - g_fusion_out.g_ref) < ACC_MAG_THRESHOLD)
         {
-            float var = ACC_NOISE_STD * ACC_NOISE_STD;
+            float var = g_eskf.acc_noise * g_eskf.acc_noise;
             eskf_update_accel(&g_eskf, acc_body_x, acc_body_y, acc_body_z, var);
         }
 

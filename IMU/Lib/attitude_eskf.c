@@ -139,23 +139,27 @@ void eskf_predict(attitude_eskf_t *f,
     float R[3][3];
     rotation_matrix(f->q, R);
 
-    float a_n_x = R[0][0]*ax + R[0][1]*ay + R[0][2]*az;
-    float a_n_y = R[1][0]*ax + R[1][1]*ay + R[1][2]*az;
     float a_n_z = R[2][0]*ax + R[2][1]*ay + R[2][2]*az;
 
     float a_linear = a_n_z - f->g_ref - f->a_bias;
     f->z  += f->vz * dt + 0.5f * a_linear * dt * dt;
     f->vz += a_linear * dt;
 
-    float omega_n_x = R[0][0]*wx + R[0][1]*wy + R[0][2]*wz;
-    float omega_n_y = R[1][0]*wx + R[1][1]*wy + R[1][2]*wz;
-    float omega_n_z = R[2][0]*wx + R[2][1]*wy + R[2][2]*wz;
-    float wnx[3] = {omega_n_x, omega_n_y, omega_n_z};
+    /* Error-state is body-frame (q_true = q (X) dq, left injection), so the
+       attitude transition Jacobian uses the BODY-frame angular rate, not R*w. */
+    float wb[3] = {wx, wy, wz};
     float Wx[3][3];
-    skew3(wnx, Wx);
+    skew3(wb, Wx);
 
-    float H_a_x =  a_n_y;
-    float H_a_y = -a_n_x;
+    /* d(a_n)/d(dtheta) = -R [a_body]x  (body-frame error). We need its z-row
+       for the vz state: d(vz_dot)/d(dtheta) = (-R [a_body]x)[2][:]. */
+    float ab[3] = {ax, ay, az};
+    float Sa[3][3];
+    skew3(ab, Sa);          /* [a_body]x */
+    /* row2 of (-R * Sa) */
+    float H_a_x = -(R[2][0]*Sa[0][0] + R[2][1]*Sa[1][0] + R[2][2]*Sa[2][0]);
+    float H_a_y = -(R[2][0]*Sa[0][1] + R[2][1]*Sa[1][1] + R[2][2]*Sa[2][1]);
+    float H_a_z = -(R[2][0]*Sa[0][2] + R[2][1]*Sa[1][2] + R[2][2]*Sa[2][2]);
 
     float F[ESKF_DIM][ESKF_DIM];
     for (int i=0;i<ESKF_DIM;i++) for(int j=0;j<ESKF_DIM;j++) F[i][j]=0.0f;
@@ -166,6 +170,7 @@ void eskf_predict(attitude_eskf_t *f,
 
     F[4][0] = H_a_x * dt;
     F[4][1] = H_a_y * dt;
+    F[4][2] = H_a_z * dt;
     F[4][5] = -dt;
 
     for (int i=0;i<ESKF_DIM;i++) F[i][i] += 1.0f;
