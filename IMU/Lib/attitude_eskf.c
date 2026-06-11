@@ -34,6 +34,18 @@ static void skew3(const float v[3], float S[3][3])
     S[2][0] = -v[1];  S[2][1] =  v[0]; S[2][2] = 0.0f;
 }
 
+static void symmetrize_cov(float P[ESKF_DIM][ESKF_DIM])
+{
+    for (int i = 0; i < ESKF_DIM; i++) {
+        if (P[i][i] < 1e-12f) P[i][i] = 1e-12f;
+        for (int j = i + 1; j < ESKF_DIM; j++) {
+            float avg = (P[i][j] + P[j][i]) * 0.5f;
+            P[i][j] = avg;
+            P[j][i] = avg;
+        }
+    }
+}
+
 static void mat3x3_inv(const float S[3][3], float Si[3][3], float *det_out)
 {
     float det = S[0][0]*(S[1][1]*S[2][2] - S[1][2]*S[2][1])
@@ -239,24 +251,26 @@ void eskf_update_accel(attitude_eskf_t *f,
     f->vz     += dx[4];
     f->a_bias += dx[5];
 
-    float KH[ESKF_DIM][ESKF_DIM];
+    float IKH[ESKF_DIM][ESKF_DIM];
     for (int i=0;i<ESKF_DIM;i++) for(int j=0;j<ESKF_DIM;j++) {
-        KH[i][j]=0; for(int k=0;k<3;k++) KH[i][j] += K[i][k] * H[k][j];
+        float kh = 0.0f;
+        for(int k=0;k<3;k++) kh += K[i][k] * H[k][j];
+        IKH[i][j] = ((i == j) ? 1.0f : 0.0f) - kh;
+    }
+
+    float tmp[ESKF_DIM][ESKF_DIM];
+    for (int i=0;i<ESKF_DIM;i++) for(int j=0;j<ESKF_DIM;j++) {
+        tmp[i][j]=0; for(int k=0;k<ESKF_DIM;k++) tmp[i][j] += IKH[i][k] * f->P[k][j];
     }
 
     float newP[ESKF_DIM][ESKF_DIM];
     for (int i=0;i<ESKF_DIM;i++) for(int j=0;j<ESKF_DIM;j++) {
-        float sum = 0;
-        for (int k=0;k<ESKF_DIM;k++) sum += KH[i][k] * f->P[k][j];
-        newP[i][j] = f->P[i][j] - sum;
+        newP[i][j]=0; for(int k=0;k<ESKF_DIM;k++) newP[i][j] += tmp[i][k] * IKH[j][k];
+        for (int k=0;k<3;k++) newP[i][j] += K[i][k] * R_noise * K[j][k];
     }
 
     for (int i=0;i<ESKF_DIM;i++) for(int j=0;j<ESKF_DIM;j++) f->P[i][j] = newP[i][j];
-
-    for (int i=0;i<ESKF_DIM;i++) for(int j=i+1;j<ESKF_DIM;j++) {
-        float avg = (f->P[i][j] + f->P[j][i]) * 0.5f;
-        f->P[i][j] = avg; f->P[j][i] = avg;
-    }
+    symmetrize_cov(f->P);
 }
 
 void eskf_update_baro(attitude_eskf_t *f, float z_baro, float R_noise)
@@ -288,16 +302,23 @@ void eskf_update_baro(attitude_eskf_t *f, float z_baro, float R_noise)
     f->vz     += dx[4];
     f->a_bias += dx[5];
 
+    float IKH[ESKF_DIM][ESKF_DIM];
+    for (int i=0;i<ESKF_DIM;i++) for(int j=0;j<ESKF_DIM;j++) {
+        IKH[i][j] = ((i == j) ? 1.0f : 0.0f) - K[i] * H[j];
+    }
+
+    float tmp[ESKF_DIM][ESKF_DIM];
+    for (int i=0;i<ESKF_DIM;i++) for(int j=0;j<ESKF_DIM;j++) {
+        tmp[i][j]=0; for(int k=0;k<ESKF_DIM;k++) tmp[i][j] += IKH[i][k] * f->P[k][j];
+    }
+
     float newP[ESKF_DIM][ESKF_DIM];
     for (int i=0;i<ESKF_DIM;i++) for(int j=0;j<ESKF_DIM;j++) {
-        newP[i][j] = f->P[i][j] - K[i] * HP[j];
+        newP[i][j]=0; for(int k=0;k<ESKF_DIM;k++) newP[i][j] += tmp[i][k] * IKH[j][k];
+        newP[i][j] += K[i] * R_noise * K[j];
     }
     for (int i=0;i<ESKF_DIM;i++) for(int j=0;j<ESKF_DIM;j++) f->P[i][j] = newP[i][j];
-
-    for (int i=0;i<ESKF_DIM;i++) for(int j=i+1;j<ESKF_DIM;j++) {
-        float avg = (f->P[i][j] + f->P[j][i]) * 0.5f;
-        f->P[i][j] = avg; f->P[j][i] = avg;
-    }
+    symmetrize_cov(f->P);
 }
 
 void eskf_update_zupt(attitude_eskf_t *f, float R_noise)
@@ -330,16 +351,23 @@ void eskf_update_zupt(attitude_eskf_t *f, float R_noise)
     f->vz     += dx[4];
     f->a_bias += dx[5];
 
+    float IKH[ESKF_DIM][ESKF_DIM];
+    for (int i = 0; i < ESKF_DIM; i++) for (int j = 0; j < ESKF_DIM; j++) {
+        IKH[i][j] = ((i == j) ? 1.0f : 0.0f) - K[i] * H[j];
+    }
+
+    float tmp[ESKF_DIM][ESKF_DIM];
+    for (int i = 0; i < ESKF_DIM; i++) for (int j = 0; j < ESKF_DIM; j++) {
+        tmp[i][j]=0; for(int k=0;k<ESKF_DIM;k++) tmp[i][j] += IKH[i][k] * f->P[k][j];
+    }
+
     float newP[ESKF_DIM][ESKF_DIM];
     for (int i = 0; i < ESKF_DIM; i++) for (int j = 0; j < ESKF_DIM; j++) {
-        newP[i][j] = f->P[i][j] - K[i] * HP[j];
+        newP[i][j]=0; for(int k=0;k<ESKF_DIM;k++) newP[i][j] += tmp[i][k] * IKH[j][k];
+        newP[i][j] += K[i] * R_noise * K[j];
     }
     for (int i = 0; i < ESKF_DIM; i++) for (int j = 0; j < ESKF_DIM; j++) f->P[i][j] = newP[i][j];
-
-    for (int i = 0; i < ESKF_DIM; i++) for (int j = i + 1; j < ESKF_DIM; j++) {
-        float avg = (f->P[i][j] + f->P[j][i]) * 0.5f;
-        f->P[i][j] = avg; f->P[j][i] = avg;
-    }
+    symmetrize_cov(f->P);
 }
 
 void eskf_get_euler(const attitude_eskf_t *f, float *roll, float *pitch, float *yaw)

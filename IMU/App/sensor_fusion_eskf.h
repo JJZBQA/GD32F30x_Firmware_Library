@@ -4,6 +4,9 @@
 #include "ch.h"
 
 #define ESKF_DT                   0.005f
+#define ESKF_LOOP_MS              5
+#define ESKF_BARO_PERIOD_LOOPS    10
+#define ESKF_CALIB_BARO_DIV       10
 #define ESKF_CALIB_SAMPLES        400
 #define ESKF_CALIB_DISCARD        80
 

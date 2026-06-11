@@ -10,32 +10,40 @@
 #include "flashdb_port.h"
 #include <stdio.h>
 
-int main(void)
+void sys_init(void)
 {
     board_dbg_uart_init();
-    led_init();
-
     printf("\r\n========================================\r\n");
     printf("  ChibiOS/RT Boot Test (GD32F303CBT6)\r\n");
     printf("  Target: GD32F30X_HD\r\n");
     printf("  CPU:    Cortex-M4F @ %u Hz\r\n", rcu_clock_freq_get(CK_SYS));
     printf("========================================\r\n\r\n");
-
     printf("[main] starting ChibiOS kernel...\r\n");
     chSysInit();
-    spi0_init();
     systick_config();
-    printf("[main] kernel started, creating threads...\r\n");
+}
+
+void bsp_init(void)
+{
+    led_init();
+    spi0_init();
     flashdb_init();
-    printf("[main] FlashDB initialized\r\n");
+}
+
+int main(void)
+{
+    sys_init(); // 初始化系统
+    bsp_init(); // 初始化BSP
+
+    // 创建线程
     chThdCreateStatic(wa_blink, sizeof(wa_blink), NORMALPRIO + 1,
                       blink_print_thread, NULL);
-    // chThdCreateStatic(wa_imu_print, sizeof(wa_imu_print), NORMALPRIO,
-    //                   imu_print_thread, NULL);
-    // chThdCreateStatic(wa_fusion_eskf, sizeof(wa_fusion_eskf), NORMALPRIO + 3,
-    //                   sensor_fusion_eskf_thread, NULL);
-    chThdCreateStatic(wa_flashdb_demo, sizeof(wa_flashdb_demo), NORMALPRIO,
-                      flashdb_demo_thread, NULL);
+    chThdCreateStatic(wa_imu_print, sizeof(wa_imu_print), NORMALPRIO,
+                      imu_print_thread, NULL);
+    chThdCreateStatic(wa_fusion_eskf, sizeof(wa_fusion_eskf), NORMALPRIO + 3,
+                      sensor_fusion_eskf_thread, NULL);
+    // chThdCreateStatic(wa_flashdb_demo, sizeof(wa_flashdb_demo), NORMALPRIO,
+    //                   flashdb_demo_thread, NULL);
 
     while (true)
     {

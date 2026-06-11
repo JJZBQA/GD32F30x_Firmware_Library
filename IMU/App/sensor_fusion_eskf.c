@@ -20,7 +20,6 @@ static attitude_eskf_t g_eskf;
 
 static float g_P_ref;
 static float g_Base_Altitude;
-static uint8_t g_last_measuring;
 static volatile bool cal_request = true;
 
 void fusion_eskf_request_calibrate(void)
@@ -38,10 +37,9 @@ static void eskf_calibrate(void)
     bmi3_raw_data_t raw;
     float gyr_sum[3] = {0};
     float acc_mag_sum = 0.0f;
-    float alt_sum = 0.0f;
+    float pres_sum = 0.0f;
     int imu_valid = 0;
     int baro_valid = 0;
-    uint8_t cal_last_measuring = 1;
 
     printf("[eskf] calibrating (keep sensor still for 1s)...\r\n");
 
@@ -66,20 +64,14 @@ static void eskf_calibrate(void)
             imu_valid++;
         }
 
-        uint8_t cal_status;
-        if (bmp280_hal_read_status(&g_bmp_ctx, &cal_status) == 0)
+        if (((i - ESKF_CALIB_DISCARD) % ESKF_CALIB_BARO_DIV) == 0)
         {
-            uint8_t cal_measuring = (cal_status & BMP280_STATUS_REG_MEASURING__MSK) ? 1 : 0;
-            if (cal_measuring == 0 && cal_last_measuring == 1)
+            float pres, temp;
+            if (bmp280_hal_read(&g_bmp_ctx, &pres, &temp) == 0 && pres > 1.0f)
             {
-                float pres, temp;
-                if (bmp280_hal_read(&g_bmp_ctx, &pres, &temp) == 0)
-                {
-                    alt_sum += pressure_to_altitude(pres, SEA_LEVEL_PRESSURE_HPA);
-                    baro_valid++;
-                }
+                pres_sum += pres;
+                baro_valid++;
             }
-            cal_last_measuring = cal_measuring;
         }
 
         chThdSleepMilliseconds(3);
@@ -103,8 +95,8 @@ static void eskf_calibrate(void)
 
     if (baro_valid > 0)
     {
-        g_Base_Altitude = alt_sum / baro_valid;
-        g_P_ref = SEA_LEVEL_PRESSURE_HPA * powf(1.0f - g_Base_Altitude / BARO_SCALE, 1.0f / BARO_EXPONENT);
+        g_P_ref = pres_sum / baro_valid;
+        g_Base_Altitude = pressure_to_altitude(g_P_ref, SEA_LEVEL_PRESSURE_HPA);
         printf("[eskf] Base_Altitude: %.2f m, P_ref: %.2f hPa\r\n",
                g_Base_Altitude, g_P_ref);
     }
@@ -156,23 +148,23 @@ void sensor_fusion_eskf_thread(void *arg)
             chThdSleepMilliseconds(500);
     }
 
+    eskf_init(&g_eskf);
     g_eskf.gyro_noise = GYR_NOISE_STD;
     g_eskf.acc_noise = ACC_NOISE_STD;
     g_eskf.baro_noise = BARO_NOISE_STD;
     g_eskf.bias_rw = BIAS_RW_STD;
-    eskf_init(&g_eskf);
+    g_fusion_out.g_ref = 1.0f;
 
     eskf_calibrate();
     cal_request = false;
 
     bmi3_raw_data_t raw;
     uint32_t static_cnt = 0;
-    g_last_measuring = 1;
+    uint32_t baro_div = 0;
     systime_t wake_time = chVTGetSystemTimeX();
     while (true)
     {
         wake_time = chVTGetSystemTimeX();
-        led_toggle();
         chMtxLock(&g_fusion_mtx);
 
         if (cal_request)
@@ -188,7 +180,7 @@ void sensor_fusion_eskf_thread(void *arg)
         if (rslt != BMI3_OK)
         {
             chMtxUnlock(&g_fusion_mtx);
-            chThdSleepUntilWindowed(wake_time, wake_time + TIME_MS2I(5));
+            chThdSleepUntilWindowed(wake_time, wake_time + TIME_MS2I(ESKF_LOOP_MS));
             continue;
         }
 
@@ -258,32 +250,26 @@ void sensor_fusion_eskf_thread(void *arg)
         }
 
         g_fusion_out.baro_updated = false;
-        uint8_t status;
-        if (bmp280_hal_read_status(&g_bmp_ctx, &status) == 0)
+        if (++baro_div >= ESKF_BARO_PERIOD_LOOPS)
         {
-            uint8_t measuring = (status & BMP280_STATUS_REG_MEASURING__MSK) ? 1 : 0;
-            if (measuring == 0 && g_last_measuring == 1)
+            baro_div = 0;
+            float pres, temp;
+            if (bmp280_hal_read(&g_bmp_ctx, &pres, &temp) == 0 && g_P_ref > 1.0f && pres > 1.0f)
             {
-                float pres, temp;
-                if (bmp280_hal_read(&g_bmp_ctx, &pres, &temp) == 0 && g_P_ref > 1.0f && pres > 1.0f)
-                {
-                    float z_baro = pressure_to_altitude(pres, g_P_ref);
-                    g_fusion_out.pressure_hpa = pres;
-                    g_fusion_out.temperature_c = temp;
-                    g_fusion_out.baro_updated = true;
+                float z_baro = pressure_to_altitude(pres, g_P_ref);
+                g_fusion_out.pressure_hpa = pres;
+                g_fusion_out.temperature_c = temp;
+                g_fusion_out.baro_updated = true;
 
-                    float R_baro = g_eskf.baro_noise * g_eskf.baro_noise;
-                    eskf_update_baro(&g_eskf, z_baro, R_baro);
+                float R_baro = g_eskf.baro_noise * g_eskf.baro_noise;
+                eskf_update_baro(&g_eskf, z_baro, R_baro);
 
-                    g_fusion_out.altitude = g_eskf.z + g_Base_Altitude;
-                    g_fusion_out.altitude_rel = g_eskf.z;
-                }
+                g_fusion_out.altitude = g_eskf.z + g_Base_Altitude;
+                g_fusion_out.altitude_rel = g_eskf.z;
             }
-            g_last_measuring = measuring;
         }
         g_fusion_out.loop_us = 0;
         chMtxUnlock(&g_fusion_mtx);
-        led_toggle();
-        chThdSleepUntilWindowed(wake_time, wake_time + TIME_MS2I(5));
+        chThdSleepUntilWindowed(wake_time, wake_time + TIME_MS2I(ESKF_LOOP_MS));
     }
 }
