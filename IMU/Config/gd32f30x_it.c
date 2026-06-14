@@ -51,30 +51,52 @@ static void fault_dump(const char *name)
     printf("  HFSR: 0x%08X  AFSR: 0x%08X\r\n", (unsigned)hfsr, (unsigned)afsr);
     printf("  CFSR: 0x%08X\r\n", (unsigned)cfsr);
 
-    if (cfsr & (1U << 0))  printf("  MMFSR: IACCVIOL\r\n");
-    if (cfsr & (1U << 1))  printf("  MMFSR: DACCVIOL\r\n");
-    if (cfsr & (1U << 3))  printf("  MMFSR: MUNSTKERR\r\n");
-    if (cfsr & (1U << 4))  printf("  MMFSR: MSTKERR\r\n");
-    if (cfsr & (1U << 7))  printf("  MMFAR: 0x%08X\r\n", (unsigned)SCB->MMFAR);
-    if (cfsr & (1U << 8))  printf("  BFSR:  IBUSERR\r\n");
-    if (cfsr & (1U << 9))  printf("  BFSR:  PRECISERR\r\n");
-    if (cfsr & (1U << 10)) printf("  BFSR:  IMPRECISERR\r\n");
-    if (cfsr & (1U << 11)) printf("  BFSR:  UNSTKERR\r\n");
-    if (cfsr & (1U << 12)) printf("  BFSR:  STKERR\r\n");
-    if (cfsr & (1U << 15)) printf("  BFAR:  0x%08X\r\n", (unsigned)SCB->BFAR);
-    if (cfsr & (1U << 16)) printf("  UFSR:  UNDEFINSTR\r\n");
-    if (cfsr & (1U << 17)) printf("  UFSR:  INVSTATE\r\n");
-    if (cfsr & (1U << 18)) printf("  UFSR:  INVPC\r\n");
-    if (cfsr & (1U << 19)) printf("  UFSR:  NOCP\r\n");
-    if (cfsr & (1U << 24)) printf("  UFSR:  UNALIGNED\r\n");
-    if (cfsr & (1U << 25)) printf("  UFSR:  DIVBYZERO\r\n");
+    if (cfsr & (1U << 0))
+        printf("  MMFSR: IACCVIOL\r\n");
+    if (cfsr & (1U << 1))
+        printf("  MMFSR: DACCVIOL\r\n");
+    if (cfsr & (1U << 3))
+        printf("  MMFSR: MUNSTKERR\r\n");
+    if (cfsr & (1U << 4))
+        printf("  MMFSR: MSTKERR\r\n");
+    if (cfsr & (1U << 7))
+        printf("  MMFAR: 0x%08X\r\n", (unsigned)SCB->MMFAR);
+    if (cfsr & (1U << 8))
+        printf("  BFSR:  IBUSERR\r\n");
+    if (cfsr & (1U << 9))
+        printf("  BFSR:  PRECISERR\r\n");
+    if (cfsr & (1U << 10))
+        printf("  BFSR:  IMPRECISERR\r\n");
+    if (cfsr & (1U << 11))
+        printf("  BFSR:  UNSTKERR\r\n");
+    if (cfsr & (1U << 12))
+        printf("  BFSR:  STKERR\r\n");
+    if (cfsr & (1U << 15))
+        printf("  BFAR:  0x%08X\r\n", (unsigned)SCB->BFAR);
+    if (cfsr & (1U << 16))
+        printf("  UFSR:  UNDEFINSTR\r\n");
+    if (cfsr & (1U << 17))
+        printf("  UFSR:  INVSTATE\r\n");
+    if (cfsr & (1U << 18))
+        printf("  UFSR:  INVPC\r\n");
+    if (cfsr & (1U << 19))
+        printf("  UFSR:  NOCP\r\n");
+    if (cfsr & (1U << 24))
+        printf("  UFSR:  UNALIGNED\r\n");
+    if (cfsr & (1U << 25))
+        printf("  UFSR:  DIVBYZERO\r\n");
 
-    if (afsr) {
+    if (afsr)
+    {
         printf("  AFSR: 0x%08X\r\n", (unsigned)afsr);
-        if (afsr & (1U << 0))  printf("  AFSR: AUXFAULT event (AXIM/ITCM/DTCM)\r\n");
-        if (afsr & (1U << 1))  printf("  AFSR: Async fault on TCM (AHB-Lite master)\r\n");
-        if (afsr & (1U << 2))  printf("  AFSR: Sync error on AHB (AHBP)\r\n");
-        if (afsr & (1U << 3))  printf("  AFSR: Sync error on PPB (PPB)\r\n");
+        if (afsr & (1U << 0))
+            printf("  AFSR: AUXFAULT event (AXIM/ITCM/DTCM)\r\n");
+        if (afsr & (1U << 1))
+            printf("  AFSR: Async fault on TCM (AHB-Lite master)\r\n");
+        if (afsr & (1U << 2))
+            printf("  AFSR: Sync error on AHB (AHBP)\r\n");
+        if (afsr & (1U << 3))
+            printf("  AFSR: Sync error on PPB (PPB)\r\n");
     }
 
     printf("\r\n  ExcFrame @ 0x%08X\r\n", (unsigned)fault_sp);
@@ -88,7 +110,8 @@ static void fault_dump(const char *name)
 
     uint32_t icsr = *(volatile uint32_t *)0xE000ED04UL;
     printf("  ICSR: 0x%08X", (unsigned)icsr);
-    if (icsr & 0x000000FFUL) printf(" (VECTACTIVE=%lu)", (unsigned long)(icsr & 0x1FFUL));
+    if (icsr & 0x000000FFUL)
+        printf(" (VECTACTIVE=%lu)", (unsigned long)(icsr & 0x1FFUL));
     printf("\r\n");
 
     uint32_t shcsr = *(volatile uint32_t *)0xE000ED24UL;
@@ -97,7 +120,8 @@ static void fault_dump(const char *name)
     printf("\r\n");
     printf("  Code @ PC-8:\r\n");
     const uint16_t *pc_region = (const uint16_t *)((stacked_pc - 8) & ~1U);
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 8; i++)
+    {
         printf("    %08X: %04X %04X\r\n",
                (unsigned)(uintptr_t)(pc_region + i * 2),
                (unsigned)pc_region[i * 2],
@@ -106,7 +130,8 @@ static void fault_dump(const char *name)
 
     printf("  Stack @ SP-16:\r\n");
     const uint32_t *stack_region = (const uint32_t *)((fault_sp - 16) & ~3U);
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 8; i++)
+    {
         printf("    %08X: %08X %08X\r\n",
                (unsigned)(uintptr_t)(stack_region + i * 2),
                (unsigned)stack_region[i * 2],
@@ -116,8 +141,7 @@ static void fault_dump(const char *name)
     printf("=== END %s ===\r\n", name);
 }
 
-__attribute__((naked))
-void HardFault_Handler(void)
+__attribute__((naked)) void HardFault_Handler(void)
 {
     __asm volatile(
         "tst lr, #4       \n"
@@ -126,8 +150,7 @@ void HardFault_Handler(void)
         "mrsne r0, psp    \n"
         "ldr r1, =fault_sp\n"
         "str r0, [r1]     \n"
-        "b fault_dump_hf  \n"
-    );
+        "b fault_dump_hf  \n");
 }
 
 void fault_dump_hf(void)
@@ -204,9 +227,9 @@ void DebugMon_Handler(void)
 */
 void SysTick_Handler(void)
 {
+    CH_IRQ_PROLOGUE();
     chSysLockFromISR();
     chSysTimerHandlerI();
     chSysUnlockFromISR();
+    CH_IRQ_EPILOGUE();  // 一定要添加这个，否则高优先级的无法调度
 }
-
-
