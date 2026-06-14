@@ -1,3 +1,6 @@
 [submodule "Utilities/Third_Party/FlashDB"]
 	path = Utilities/Third_Party/FlashDB
 	url = https://github.com/armink/FlashDB.git
+[submodule "Utilities/Third_Party/JMutliBtn"]
+	path = Utilities/Third_Party/JMutliBtn
+	url = https://github.com/JJZBQA/JMutliBtn.git
